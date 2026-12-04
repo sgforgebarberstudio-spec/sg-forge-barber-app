@@ -9,6 +9,19 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <style>
+    #active-bookings-list .cal-interactive { transition: transform .18s ease, background-color .2s ease, border-color .2s ease, box-shadow .2s ease; }
+    @media (hover:hover) { #active-bookings-list .cal-interactive:hover { transform: translateY(-2px); filter: brightness(1.15); } }
+    #active-bookings-list .cal-interactive:active { transform: scale(.94); }
+    #active-bookings-list .cal-interactive:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    #active-bookings-list .cal-enter { animation: calEnter .28s ease-out both; }
+    #active-bookings-list .cal-next { animation: calNext .25s ease-out both; }
+    #active-bookings-list .cal-prev { animation: calPrev .25s ease-out both; }
+    @keyframes calEnter { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes calNext { from { opacity:0; transform:translateX(10px); } to { opacity:1; transform:translateX(0); } }
+    @keyframes calPrev { from { opacity:0; transform:translateX(-10px); } to { opacity:1; transform:translateX(0); } }
+    @media (prefers-reduced-motion: reduce) { #active-bookings-list .cal-interactive, #active-bookings-list .cal-enter, #active-bookings-list .cal-next, #active-bookings-list .cal-prev { animation:none; transition:none; transform:none; } }
+  </style>
 </head>
 <body class="bg-black text-gray-100 min-h-screen font-sans pb-12">
 
@@ -24,12 +37,16 @@
     </div>
   </div>
 
-  <header class="border-b border-zinc-800 bg-zinc-950 p-4 flex justify-between items-center max-w-4xl mx-auto sticky top-0 z-50">
-    <div>
-      <h1 class="text-xl font-black uppercase text-white tracking-wider">SG FORGE</h1>
-      <p id="txt-subtitle" class="text-xs text-zinc-400">Административен Панел</p>
+  <header class="border-b border-zinc-800 bg-zinc-950 p-4 flex justify-between items-center max-w-4xl mx-auto sticky top-0 z-50 gap-2">
+    <div class="min-w-0">
+      <h1 class="text-xl font-black uppercase text-white tracking-wider truncate">SG FORGE</h1>
+      <p id="txt-subtitle" class="text-xs text-zinc-400 truncate">Административен Панел</p>
     </div>
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-2 flex-shrink-0">
+      <button onclick="toggleGlobalNotifications()" id="admin-notify-btn" class="text-xs bg-zinc-900 hover:bg-zinc-800 text-emerald-400 py-2 px-3 rounded-xl border border-emerald-500/30 transition flex items-center gap-1.5 font-bold">
+        <i data-lucide="bell" class="w-3.5 h-3.5 text-emerald-400"></i>
+        <span id="admin-notify-text">Известия: ВКЛ</span>
+      </button>
       <!-- Езиков превключвател -->
       <button onclick="toggleLanguage()" class="text-xs bg-zinc-900 hover:bg-zinc-800 text-zinc-200 py-2 px-3 rounded-xl border border-zinc-800 transition flex items-center gap-1.5 font-bold">
         <i data-lucide="globe" class="w-3.5 h-3.5 text-emerald-400"></i>
@@ -46,7 +63,7 @@
     <!-- Настройки на стандартен график -->
     <div class="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl shadow-xl space-y-4">
       <h2 id="txt-settings-title" class="text-sm font-bold uppercase text-white tracking-wider flex items-center gap-2">
-        <i data-lucide="settings" class="w-4 h-4 text-zinc-400"></i> Стандартен график (Пон - Съб)
+        <i data-lucide="settings" class="w-4 h-4 text-zinc-400"></i> Стандартен график (Вт - Съб)
       </h2>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
         <div>
@@ -101,6 +118,7 @@
       </div>
     </div>
 
+    <p id="schedule-save-status" role="status" class="text-sm text-zinc-300"></p>
     <!-- Бутон за запазване на всички настройки -->
     <button onclick="saveScheduleSettings()" id="txt-save-btn" class="w-full bg-white hover:bg-zinc-200 text-black font-bold py-3 rounded-xl transition text-sm shadow-lg">
       Запази всички настройки
@@ -188,7 +206,7 @@
         </h2>
         <span id="active-count" class="text-xs font-bold bg-zinc-800 px-2.5 py-1 rounded-lg text-emerald-400">0</span>
       </div>
-      <div id="active-bookings-list" class="divide-y divide-zinc-800/60 space-y-2">
+      <div id="active-bookings-list" class="space-y-3">
         <p id="txt-loading-active" class="text-xs text-zinc-500 text-center py-4">Зареждане в реално време...</p>
       </div>
     </div>
@@ -220,6 +238,9 @@
     const db = firebase.firestore();
 
     const ADMIN_SECRET = "1234";
+    const NTFY_TOPIC = "sgforge-ihtiman-8492k";
+    let globalNotificationsEnabled = true;
+
     let globalItems = [];
     let currentSettings = {
       startTime: "09:00",
@@ -246,7 +267,9 @@
         subtitle: "Административен Панел",
         logout: "Изход",
         langBtn: "ES 🇪🇸",
-        settingsTitle: "Стандартен график (Пон - Съб)",
+        notifyOn: "Известия: ВКЛ",
+        notifyOff: "Известия: ИЗКЛ",
+        settingsTitle: "Стандартен график (Вт - Съб)",
         sundayTitle: "Специален график за Неделя",
         sunStart: "Начало (Неделя)",
         sunEnd: "Край (Неделя)",
@@ -315,7 +338,9 @@
         subtitle: "Panel Administrativo",
         logout: "Salir",
         langBtn: "BG 🇧🇬",
-        settingsTitle: "Horario estándar (Lun - Sáb)",
+        notifyOn: "Avisos: ON",
+        notifyOff: "Avisos: OFF",
+        settingsTitle: "Horario estándar (Mar - Sáb)",
         sundayTitle: "Horario especial para Domingo",
         sunStart: "Inicio (Domingo)",
         sunEnd: "Fin (Domingo)",
@@ -380,6 +405,57 @@
 
     let currentLang = localStorage.getItem('sg_admin_lang') || 'bg';
 
+    function updateNotifyButtonUI() {
+      const t = translations[currentLang];
+      const btn = document.getElementById('admin-notify-btn');
+      const txt = document.getElementById('admin-notify-text');
+      if (!btn || !txt) return;
+
+      if (globalNotificationsEnabled) {
+        txt.innerText = t.notifyOn;
+        btn.className = "text-xs bg-zinc-900 hover:bg-zinc-800 text-emerald-400 py-2 px-3 rounded-xl border border-emerald-500/30 transition flex items-center gap-1.5 font-bold";
+      } else {
+        txt.innerText = t.notifyOff;
+        btn.className = "text-xs bg-zinc-900 hover:bg-zinc-800 text-zinc-400 py-2 px-3 rounded-xl border border-zinc-800 transition flex items-center gap-1.5 font-bold";
+      }
+    }
+
+    function listenNotificationSettings() {
+      db.collection('settings').doc('notifications').onSnapshot(doc => {
+        if (doc.exists) {
+          globalNotificationsEnabled = doc.data().enabled !== false;
+        } else {
+          globalNotificationsEnabled = true;
+        }
+        updateNotifyButtonUI();
+      }, err => {
+        console.error('Грешка при зареждане на статуса за известия:', err);
+      });
+    }
+
+    function toggleGlobalNotifications() {
+      const nextState = !globalNotificationsEnabled;
+
+      db.collection('settings').doc('notifications').set({
+        enabled: nextState,
+        topic: NTFY_TOPIC,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true }).then(() => {
+        globalNotificationsEnabled = nextState;
+        updateNotifyButtonUI();
+
+        if (nextState) {
+          fetch(`https://ntfy.sh/${encodeURIComponent(NTFY_TOPIC)}`, {
+            method: "POST",
+            headers: { "Title": "SG FORGE", "Priority": "high" },
+            body: "Известията за нови часове са включени."
+          }).catch(() => {});
+        }
+      }).catch(err => {
+        alert('Грешка при промяна на известията: ' + err.message);
+      });
+    }
+
     function toggleLanguage() {
       currentLang = currentLang === 'bg' ? 'es' : 'bg';
       localStorage.setItem('sg_admin_lang', currentLang);
@@ -403,6 +479,7 @@
       document.getElementById('txt-subtitle').innerText = t.subtitle;
       document.getElementById('txt-logout').innerText = t.logout;
       document.getElementById('lang-btn-text').innerText = t.langBtn;
+      updateNotifyButtonUI();
       
       document.getElementById('txt-settings-title').innerHTML = `<i data-lucide="settings" class="w-4 h-4 text-zinc-400"></i> ${t.settingsTitle}`;
       document.getElementById('txt-start-time').innerText = t.startTime;
@@ -465,15 +542,25 @@
       location.reload();
     }
 
+    let adminScheduleReady=false, adminDaysReady=false, adminBookingsReady=false;
     function initAdminPanel() {
+      listenNotificationSettings();
       loadSettings();
       loadDaysOff();
       listenToRealtimeBookingsAndStats();
       listenToLoyaltyCards();
+      let lastCalendarDay = adminDate(new Date());
+      const refreshPastDays = () => {
+        const today = adminDate(new Date());
+        if (today !== lastCalendarDay) { lastCalendarDay = today; renderActiveCalendar(); }
+      };
+      setInterval(refreshPastDays, 15000);
+      document.addEventListener('visibilitychange', refreshPastDays);
     }
 
     function listenToRealtimeBookingsAndStats() {
       db.collection('bookings').orderBy('date', 'asc').onSnapshot(snapshot => {
+        adminBookingsReady=true;
         globalItems = [];
         snapshot.forEach(doc => {
           globalItems.push({ id: doc.id, ...doc.data() });
@@ -483,38 +570,110 @@
       });
     }
 
+    let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    let calendarDate = '';
+    let calendarSlot = '';
+    function adminDate(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+    function adminBookingTime(item) { return bookingTime(item); }
+    function adminWorkDate(item) { return bookingWorkDate(currentSettings,currentDaysOff,item); }
+    function renderActiveCalendar(animation = '') {
+      const root = document.getElementById('active-bookings-list');
+      const bg = currentLang === 'bg'; const t = translations[currentLang];
+      const active = globalItems.filter(x => x.status !== 'cancelled');
+      const byDay = new Map();
+      active.forEach(x => { const d = adminWorkDate(x); if (!byDay.has(d)) byDay.set(d,[]); byDay.get(d).push(x); });
+      root.replaceChildren();
+      if(!adminScheduleReady||!adminDaysReady||!adminBookingsReady){root.textContent=bg?'Зареждане на график и резервации…':'Cargando horario y reservas…';return;}
+      const el = (tag, cls, text, parent=root) => { const n=document.createElement(tag); n.className=cls; if(text != null)n.textContent=text; parent.appendChild(n); return n; };
+      const button = (parent,text,cls,fn) => { const b=el('button',cls,text,parent); b.type='button'; b.classList.add('cal-interactive'); b.onclick=fn; return b; };
+      const nav=el('div','flex items-center justify-between gap-2');
+      const navClass='rounded-xl border border-zinc-700 bg-black px-4 py-2 text-white';
+      const move = n => { calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+n,1); calendarDate=''; calendarSlot=''; renderActiveCalendar(n > 0 ? 'next' : 'prev'); };
+      button(nav,'‹',navClass,()=>move(-1));
+      el('div','font-bold capitalize text-sm',calendarMonth.toLocaleDateString(bg?'bg-BG':'es-ES',{month:'long',year:'numeric'}),nav);
+      button(nav,'›',navClass,()=>move(1));
+      el('p','text-[11px] text-zinc-400',bg?'🔴 Има резервации · 🟢 Няма резервации':'🔴 Con reservas · 🟢 Sin reservas');
+      const grid=el('div','grid grid-cols-7 gap-1.5');
+      if(animation==='next'||animation==='prev') grid.classList.add('cal-'+animation);
+      const y=calendarMonth.getFullYear(), m=calendarMonth.getMonth();
+      for(let day=1;day<=new Date(y,m+1,0).getDate();day++) {
+        const d=new Date(y,m,day), key=adminDate(d), booked=byDay.has(key), selected=calendarDate===key, past=key<adminDate(new Date());
+        const b=button(grid,null,'min-w-0 py-2 rounded-xl border flex flex-col items-center gap-1 transition '+(selected?'bg-white text-black border-white':'bg-black text-white border-zinc-800'),()=>{calendarDate=key;calendarSlot='';renderActiveCalendar('date');});
+        if(past) b.classList.add('opacity-50');
+        el('span','text-[9px] uppercase opacity-60',past?(bg?'Мин.':'Pas.'):d.toLocaleDateString(bg?'bg-BG':'es-ES',{weekday:'short'}),b);
+        el('span','font-bold text-sm'+(past?' line-through':''),day,b);
+        el('span','w-2 h-2 rounded-full '+(booked?'bg-red-500 shadow-[0_0_8px_#ef4444]':'bg-emerald-500 shadow-[0_0_8px_#10b981]'),null,b);
+        b.setAttribute('aria-label',key+' — '+(booked?(bg?'има резервации':'con reservas'):(bg?'няма резервации':'sin reservas')));
+      }
+      if(!calendarDate) { el('p','text-xs text-zinc-400 text-center py-3',bg?'Избери дата':'Selecciona una fecha'); return; }
+      const items=byDay.get(calendarDate)||[];
+      const slots=new Map();
+      scheduleSlots(currentSettings,calendarDate,currentDaysOff).forEach(time=>{
+        const date=slotCalendarDate(currentSettings,calendarDate,time);
+        const conflicts=slotConflicts(currentSettings,calendarDate,time,globalItems);
+        if(!conflicts.length || conflicts.some(x=>x.date===date && bookingTime(x)===time)) slots.set(date+' '+time,{date,time,items:[]});
+      });
+      items.forEach(item=>{const time=adminBookingTime(item); if(!time)return; const key=item.date+' '+time;if(!slots.has(key))slots.set(key,{date:item.date,time,items:[]});slots.get(key).items.push(item);});
+      el('h3','text-xs font-bold uppercase text-zinc-300 pt-3',(bg?'Часове за ':'Horas para ')+calendarDate);
+      const sg=el('div','grid grid-cols-3 gap-2');
+      if(animation==='date') sg.classList.add('cal-enter');
+      el('p','text-[11px] text-zinc-400',bg?'🔴 Запазен · 🟢 Свободен':'🔴 Reservado · 🟢 Libre');
+      const sorted=[...slots.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+      sorted.forEach(([key,s])=>{
+        const occupied=globalItems.some(x=>x.date===s.date && adminBookingTime(x)===s.time && x.status!=='cancelled');
+        const b=button(sg,s.time+(s.date!==calendarDate?' +1':'')+(s.items.length>1?' ×'+s.items.length:''),'rounded-xl border py-3 text-xs font-bold '+(occupied?'bg-red-500/10 text-red-400 border-red-500/60 shadow-[0_0_8px_#ef444433]':'bg-emerald-500/10 text-emerald-400 border-emerald-500/50 shadow-[0_0_8px_#10b98133]')+(calendarSlot===key?' ring-2 ring-white':''),()=>{calendarSlot=key;renderActiveCalendar('slot');});
+      });
+      if(!sorted.length)el('p','text-xs text-zinc-500 py-2',t.noSlots);
+      const unknown=items.filter(x=>!bookingTime(x));
+      if(unknown.length) {
+        const warning=el('div','rounded-xl border border-amber-500/50 p-3 space-y-3');
+        el('h3','text-amber-400 font-bold text-xs',bg?'Резервации без записан час — изискват проверка':'Reservas sin hora — revisar',warning);
+        unknown.forEach(item=>{
+          const c=el('div','space-y-2 border-t border-zinc-800 pt-2',null,warning);
+          el('p','font-bold text-white',item.clientName||'—',c);
+          el('p','text-xs text-zinc-400',(item.clientPhone||'—')+' · '+(item.clientEmail||'—'),c);
+          const field=el('input','bg-zinc-900 border border-zinc-700 rounded-lg p-2 text-white',null,c); field.type='time';
+          button(c,bg?'Запази точния час':'Guardar hora exacta','ml-2 text-xs text-emerald-400 border border-emerald-500/40 rounded-lg p-2',async()=>{
+            if(!field.value)return;
+            const other=globalItems.filter(x=>x.id!==item.id);
+            if(slotConflicts(currentSettings,item.date,field.value,other).some(x=>bookingTime(x))) return alert(bg?'Часът се застъпва с друга резервация.':'La hora coincide con otra reserva.');
+            if(!confirm(bg?'Потвърждаваш ли, че това е реалният час на клиента?':'¿Confirmas la hora real del cliente?'))return;
+            try{await db.collection('bookings').doc(item.id).update({time:field.value});}catch(e){alert(e.message);}
+          });
+          if(!item.status||item.status==='pending'){
+          const actions=el('div','grid grid-cols-2 gap-2',null,c);
+          button(actions,t.attendedBtn,'flex-1 rounded-lg border border-emerald-500/40 text-emerald-400 py-2 text-xs',()=>updateBookingStatus(item.id,'attended'));
+          button(actions,t.missedBtn,'flex-1 rounded-lg border border-red-500/40 text-red-400 py-2 text-xs',()=>updateBookingStatus(item.id,'missed'));
+          button(actions,bg?'Освободи часа':'Liberar cita','col-span-2 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-400 font-bold py-2 text-xs',()=>releaseBooking(item.id));
+          }
+        });
+      }
+      const s=slots.get(calendarSlot); if(!s)return;
+      const detail=el('div','rounded-xl border border-zinc-700 bg-black p-3 space-y-3');
+      if(animation==='slot') detail.classList.add('cal-enter');
+      el('h3','font-bold text-sm',s.date+' · '+s.time,detail);
+      const records=globalItems.filter(x=>x.date===s.date && adminBookingTime(x)===s.time && x.status!=='cancelled');
+      if(!records.length)el('p','text-emerald-400 text-xs',bg?'Свободен час':'Hora libre',detail);
+      records.forEach(item=>{
+        const c=el('div','space-y-2',null,detail);
+        el('p','font-bold text-white',item.clientName||'—',c);
+        el('p','text-sm text-zinc-300',(bg?'Телефон: ':'Teléfono: ')+(item.clientPhone||'—'),c);
+        el('p','text-xs text-zinc-400 break-all','Email: '+(item.clientEmail||'—'),c);
+        if(!item.status||item.status==='pending') {
+          const actions=el('div','grid grid-cols-2 gap-2',null,c);
+          button(actions,t.attendedBtn,'flex-1 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-400 font-bold py-2 text-xs',()=>updateBookingStatus(item.id,'attended'));
+          button(actions,t.missedBtn,'flex-1 rounded-lg border border-red-500/40 bg-red-500/10 text-red-400 font-bold py-2 text-xs',()=>updateBookingStatus(item.id,'missed'));
+          button(actions,bg?'Освободи часа':'Liberar cita','col-span-2 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-400 font-bold py-2 text-xs',()=>releaseBooking(item.id));
+        } else el('p','text-xs text-zinc-400',item.status==='attended'?t.attendedStat:item.status==='missed'?t.missedStat:item.status,c);
+      });
+    }
+
     function renderBookingsAndStats() {
       const t = translations[currentLang];
       const activeItems = globalItems.filter(item => !item.status || item.status === 'pending');
       document.getElementById('active-count').innerText = activeItems.length;
       
-      const activeContainer = document.getElementById('active-bookings-list');
-      activeContainer.innerHTML = '';
-
-      if (activeItems.length === 0) {
-        activeContainer.innerHTML = `<p class="text-xs text-zinc-500 text-center py-4">${t.noActive}</p>`;
-      } else {
-        activeItems.forEach(item => {
-          const div = document.createElement('div');
-          div.className = 'pt-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs';
-          div.innerHTML = `
-            <div>
-              <p class="font-bold text-white text-sm">${item.date} в <span class="text-emerald-400">${item.time}</span></p>
-              <p class="text-zinc-300 font-semibold">${item.clientName} <span class="text-zinc-500 font-normal">(${item.clientPhone})</span></p>
-              <p class="text-[10px] text-zinc-500">Имейл: ${item.clientEmail || 'Няма'}</p>
-            </div>
-            <div class="flex items-center gap-2 w-full sm:w-auto">
-              <button onclick="updateBookingStatus('${item.id}', 'attended')" class="flex-1 sm:flex-none bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/20 font-bold px-3 py-1.5 rounded-lg transition">
-                ${t.attendedBtn}
-              </button>
-              <button onclick="updateBookingStatus('${item.id}', 'missed')" class="flex-1 sm:flex-none bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 font-bold px-3 py-1.5 rounded-lg transition">
-                ${t.missedBtn}
-              </button>
-            </div>
-          `;
-          activeContainer.appendChild(div);
-        });
-      }
+      renderActiveCalendar();
 
       const statsContainer = document.getElementById('client-stats-list');
       statsContainer.innerHTML = '';
@@ -552,16 +711,118 @@
       lucide.createIcons();
     }
 
-    function updateBookingStatus(id, status) {
-      db.collection('bookings').doc(id).update({ status: status }).catch(err => alert('Грешка: ' + err.message));
+    async function updateBookingStatus(id, status) {
+      const bg=currentLang==='bg';
+      if(!['attended','missed','cancelled'].includes(status))return;
+      const ref=db.collection('bookings').doc(id);
+      try {
+        await db.runTransaction(async tx=>{
+          const doc=await tx.get(ref);
+          if(!doc.exists || (doc.data().status && doc.data().status!=='pending')) throw new Error(bg?'Часът вече не е активен.':'La cita ya no está activa.');
+          const change={status};
+          if(status==='cancelled') change.cancelledAt=firebase.firestore.FieldValue.serverTimestamp();
+          tx.update(ref,change);
+        });
+      } catch(err){alert((bg?'Грешка: ':'Error: ')+err.message);}
+    }
+    function releaseBooking(id) {
+      const bg=currentLang==='bg';
+      if(confirm(bg?'Да освободя ли този час? Резервацията ще изчезне от активните часове на клиента.':'¿Liberar esta cita? Desaparecerá de las citas activas del cliente.')) updateBookingStatus(id,'cancelled');
     }
 
+    // Shared interval logic: existing bookings keep their original time.
+    function bookingTime(item) {
+      const v = item.time;
+      if (typeof v === 'string') {
+        const match = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(v.trim());
+        if (match && +match[1] < 24 && +match[2] < 60) return match[1].padStart(2,'0')+':'+match[2];
+      }
+      if (v && Number.isInteger(v.hours) && Number.isInteger(v.minutes) && v.hours>=0 && v.hours<24 && v.minutes>=0 && v.minutes<60) return String(v.hours).padStart(2,'0')+':'+String(v.minutes).padStart(2,'0');
+      return '';
+    }
+    function shiftBookingDate(date, offset) {
+      const d=new Date(date+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+offset); return d.toISOString().slice(0,10);
+    }
+    function bookingMinute(date,time) { return Date.parse(date+'T00:00:00Z')/60000+scheduleMinutes(time); }
+    function bookingWorkDate(settings, daysOff, item) {
+      if(item.workDate)return item.workDate;
+      if(!bookingTime(item))return item.date;
+      const prev=shiftBookingDate(item.date,-1), w=scheduleWindow(settings,prev), m=scheduleMinutes(bookingTime(item));
+      if(w.end>1440 && m<w.end-1440 && m<w.start && !daysOff.includes(prev) && new Date(prev+'T12:00:00').getDay()!==1)return prev;
+      return item.date;
+    }
+    function bookingLength(settings, item) {
+      const saved=Number(item.slotDuration);
+      if (Number.isInteger(saved) && saved>0 && saved<=1440) return saved;
+      const w=scheduleWindow(settings,item.workDate || item.date);
+      const length=w.service+w.clean;
+      return Number.isFinite(length)&&length>0 ? length : 50;
+    }
+    function slotConflicts(settings, workDate, time, records) {
+      const date=slotCalendarDate(settings,workDate,time);
+      const start=bookingMinute(date,time), w=scheduleWindow(settings,workDate), end=start+w.service+w.clean;
+      return records.filter(item=>{
+        if(item.status==='cancelled')return false;
+        const t=bookingTime(item);
+        if(!t) return item.date===date || (end>bookingMinute(shiftBookingDate(date,1),'00:00') && item.date===shiftBookingDate(date,1));
+        const b=bookingMinute(item.date,t);
+        return start < b+bookingLength(settings,item) && b < end;
+      });
+    }
+    function bookingQueryDates(settings,workDate,slots) {
+      const dates=[workDate,...slots.map(t=>slotCalendarDate(settings,workDate,t))];
+      return [...new Set(dates.flatMap(d=>[shiftBookingDate(d,-1),d,shiftBookingDate(d,1)]))];
+    }
+    async function readBookingRecords(settings,workDate,slots) {
+      const snaps=await Promise.all(bookingQueryDates(settings,workDate,slots).map(date=>db.collection('bookings').where('date','==',date).get({source:'server'})));
+      return snaps.flatMap(s=>s.docs.map(d=>({...d.data(),id:d.id})));
+    }
+    function scheduleMinutes(value) {
+      const match = /^(\d{1,2}):(\d{2})$/.exec(value || '');
+      if (!match || +match[1] > 23 || +match[2] > 59) return NaN;
+      return +match[1] * 60 + +match[2];
+    }
+    function scheduleWindow(settings, date) {
+      const sunday = new Date(date + 'T12:00:00').getDay() === 0;
+      const start = scheduleMinutes(sunday ? settings.sunStartTime : settings.startTime);
+      let end = scheduleMinutes(sunday ? settings.sunEndTime : settings.endTime);
+      if (end < start) end += 1440;
+      const service = Number(sunday ? settings.sunServiceDuration : settings.serviceDuration);
+      const clean = Number(sunday ? settings.sunCleanDuration : settings.cleanDuration);
+      let bs = sunday ? NaN : scheduleMinutes(settings.breakStart);
+      let be = sunday ? NaN : scheduleMinutes(settings.breakEnd);
+      if (be < bs) be += 1440;
+      if (end > 1440 && be <= start) { bs += 1440; be += 1440; }
+      return {start,end,service,clean,bs,be};
+    }
+    function scheduleSlots(settings, date, daysOff) {
+      if (!date || daysOff.includes(date) || new Date(date + 'T12:00:00').getDay() === 1) return [];
+      const {start,end,service,clean,bs,be} = scheduleWindow(settings,date);
+      if (![start,end,service,clean].every(Number.isFinite) || service <= 0 || clean < 0 || !Number.isInteger(service) || !Number.isInteger(clean)) return [];
+      const slots = [];
+      for (let m = start; m + service <= end;) {
+        if (be > bs && m < be && m + service + clean > bs) { m = be; continue; }
+        slots.push(String(Math.floor(m / 60) % 24).padStart(2,'0') + ':' + String(m % 60).padStart(2,'0'));
+        m += service + clean;
+      }
+      return slots;
+    }
+    function slotCalendarDate(settings, date, time) {
+      const w = scheduleWindow(settings,date);
+      if (w.end > 1440 && scheduleMinutes(time) < w.start) {
+        const d = new Date(date + 'T12:00:00'); d.setDate(d.getDate()+1);
+        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      }
+      return date;
+    }
     function updateManualAvailableSlots() {
+      renderActiveCalendar();
       const dateVal = document.getElementById('manual-date').value;
       const selectElem = document.getElementById('manual-time-select');
       const t = translations[currentLang];
 
       selectElem.innerHTML = '';
+      if(!adminScheduleReady||!adminDaysReady||!adminBookingsReady)return;
 
       if (!dateVal) {
         const opt = document.createElement('option');
@@ -579,65 +840,7 @@
         return;
       }
 
-      // Проверка дали датата е Неделя (0)
-      const selectedDateObj = new Date(dateVal);
-      const isSunday = selectedDateObj.getDay() === 0;
-
-      // Динамично избиране на променливите според деня
-      let activeStartTime = isSunday ? (currentSettings.sunStartTime || "09:00") : (currentSettings.startTime || "09:00");
-      let activeEndTime = isSunday ? (currentSettings.sunEndTime || "14:00") : (currentSettings.endTime || "19:00");
-      let activeServiceDur = isSunday ? (Number(currentSettings.sunServiceDuration) || 60) : (Number(currentSettings.serviceDuration) || 30);
-      let activeCleanDur = isSunday ? (Number(currentSettings.sunCleanDuration) || 5) : (Number(currentSettings.cleanDuration) || 15);
-      
-      // Обедна почивка само за нормални дни
-      let activeBreakStart = isSunday ? null : currentSettings.breakStart;
-      let activeBreakEnd = isSunday ? null : currentSettings.breakEnd;
-
-      const startMin = timeToMins(activeStartTime);
-      const endMin = timeToMins(activeEndTime);
-      const slotStep = activeServiceDur + activeCleanDur;
-
-      const breakStartMin = activeBreakStart ? timeToMins(activeBreakStart) : null;
-      const breakEndMin = activeBreakEnd ? timeToMins(activeBreakEnd) : null;
-
-      // Нормализираме часа, за да няма разминаване между "10:00" и
-      // стойности, записани в различен формат във Firestore.
-      const normalizeBookingTime = value => {
-        if (typeof value === 'string') {
-          const match = value.match(/(\d{1,2}):(\d{2})/);
-          return match ? `${match[1].padStart(2, '0')}:${match[2]}` : '';
-        }
-        if (value && typeof value === 'object') {
-          if (typeof value.toDate === 'function') {
-            const d = value.toDate();
-            return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-          }
-          if (typeof value.hours === 'number' && typeof value.minutes === 'number') {
-            return `${String(value.hours).padStart(2, '0')}:${String(value.minutes).padStart(2, '0')}`;
-          }
-        }
-        return '';
-      };
-
-      const bookedTimes = globalItems
-        .filter(item => item.date === dateVal && item.status !== 'cancelled')
-        .map(item => normalizeBookingTime(item.time))
-        .filter(Boolean);
-
-      let generatedSlots = [];
-      for (let m = startMin; m + activeServiceDur <= endMin; m += slotStep) {
-        const slotTimeStr = minsToTime(m);
-
-        if (breakStartMin !== null && breakEndMin !== null) {
-          if (m < breakEndMin && (m + activeServiceDur) > breakStartMin) {
-            continue;
-          }
-        }
-
-        if (!bookedTimes.includes(slotTimeStr)) {
-          generatedSlots.push(slotTimeStr);
-        }
-      }
+      const generatedSlots = scheduleSlots(currentSettings,dateVal,currentDaysOff).filter(slot => !slotConflicts(currentSettings,dateVal,slot,globalItems).length);
 
       if (generatedSlots.length === 0) {
         const opt = document.createElement('option');
@@ -648,7 +851,7 @@
         generatedSlots.forEach(slot => {
           const opt = document.createElement('option');
           opt.value = slot;
-          opt.innerText = slot;
+          opt.innerText = slot + (slotCalendarDate(currentSettings,dateVal,slot) !== dateVal ? ' (+1 ден)' : '');
           selectElem.appendChild(opt);
         });
       }
@@ -669,8 +872,9 @@
     function manuallyAddBooking() {
       const clientName = document.getElementById('manual-client-name').value.trim();
       const clientPhone = document.getElementById('manual-client-phone').value.trim();
-      const date = document.getElementById('manual-date').value;
+      const workDate = document.getElementById('manual-date').value;
       const time = document.getElementById('manual-time-select').value;
+      const date = workDate && time ? slotCalendarDate(currentSettings,workDate,time) : workDate;
       const clientEmail = document.getElementById('manual-client-email').value.trim();
       const t = translations[currentLang];
 
@@ -679,22 +883,17 @@
         return;
       }
 
-      // transaction.get() в compat SDK приема DocumentReference, не Query.
-      // Проверяваме заявката отделно, преди да добавим резервацията.
-      db.collection('bookings')
-        .where('date', '==', date)
-        .where('time', '==', time)
-        .get()
-        .then(snapshot => {
-          const isTaken = snapshot.docs.some(doc => doc.data().status !== 'cancelled');
-          if (isTaken) throw new Error('SLOT_TAKEN');
-
+      if (!scheduleSlots(currentSettings,workDate,currentDaysOff).includes(time)) return alert(t.alertSlotTaken);
+      readBookingRecords(currentSettings,workDate,[time]).then(records => {
+          if (slotConflicts(currentSettings,workDate,time,records).length) throw new Error('SLOT_TAKEN');
           return db.collection('bookings').add({
             clientName,
             clientPhone,
             date,
             time,
             clientEmail,
+            workDate,
+            slotDuration: scheduleWindow(currentSettings,workDate).service + scheduleWindow(currentSettings,workDate).clean,
             status: 'pending',
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
           });
@@ -719,28 +918,44 @@
     }
 
     function loadSettings() {
-      db.collection('settings').doc('schedule').get().then(doc => {
-        if (doc.exists) {
-          const data = doc.data();
-          currentSettings = data;
+      const btn = document.getElementById("txt-save-btn");
+      btn.disabled = true;
+      scheduleStatus("Зареждане от Firebase…");
+      db.collection('settings').doc('schedule').get({source:"server"}).then(doc => {
+        {
+          const data = doc.exists ? doc.data() : currentSettings;
+          currentSettings = { ...currentSettings, ...data };
           
-          document.getElementById('set-start-time').value = data.startTime || '09:00';
-          document.getElementById('set-end-time').value = data.endTime || '19:00';
+          document.getElementById('set-start-time').value = normalizeScheduleTime(data.startTime || '09:00');
+          document.getElementById('set-end-time').value = normalizeScheduleTime(data.endTime || '19:00');
           document.getElementById('set-service-duration').value = data.serviceDuration || 30;
-          document.getElementById('set-clean-duration').value = data.cleanDuration || 15;
-          document.getElementById('set-break-start').value = data.breakStart || '13:00';
-          document.getElementById('set-break-end').value = data.breakEnd || '14:00';
+          document.getElementById('set-clean-duration').value = data.cleanDuration ?? 15;
+          document.getElementById('set-break-start').value = normalizeScheduleTime(data.breakStart ?? '13:00');
+          document.getElementById('set-break-end').value = normalizeScheduleTime(data.breakEnd ?? '14:00');
           
-          document.getElementById('set-sun-start').value = data.sunStartTime || '09:00';
-          document.getElementById('set-sun-end').value = data.sunEndTime || '14:00';
+          document.getElementById('set-sun-start').value = normalizeScheduleTime(data.sunStartTime || '09:00');
+          document.getElementById('set-sun-end').value = normalizeScheduleTime(data.sunEndTime || '14:00');
           document.getElementById('set-sun-service').value = data.sunServiceDuration || 60;
-          document.getElementById('set-sun-clean').value = data.sunCleanDuration || 5;
+          document.getElementById('set-sun-clean').value = data.sunCleanDuration ?? 5;
         }
+        adminScheduleReady=true;
         updateManualAvailableSlots();
+        btn.disabled = false;
+        scheduleStatus('Зареден график: ' + currentSettings.startTime + ' – ' + currentSettings.endTime);
+      }).catch(err => {
+        scheduleStatus('Грешка при зареждане: ' + err.code + ' / ' + err.message, true);
       });
     }
 
-    function saveScheduleSettings() {
+    function normalizeScheduleTime(value) {
+      return /^\d:\d{2}$/.test(value) ? '0' + value : value;
+    }
+    function scheduleStatus(message, error = false) {
+      const el = document.getElementById('schedule-save-status');
+      el.textContent = message;
+      el.className = 'text-sm ' + (error ? 'text-red-400' : 'text-emerald-400');
+    }
+    async function saveScheduleSettings() {
       const startTime = document.getElementById('set-start-time').value;
       const endTime = document.getElementById('set-end-time').value;
       const serviceDuration = Number(document.getElementById('set-service-duration').value);
@@ -755,27 +970,41 @@
 
       const t = translations[currentLang];
 
-      db.collection('settings').doc('schedule').set({
-        startTime, endTime, serviceDuration, cleanDuration, breakStart, breakEnd,
-        sunStartTime, sunEndTime, sunServiceDuration, sunCleanDuration
-      }).then(() => {
-        currentSettings = { 
-          startTime, endTime, serviceDuration, cleanDuration, breakStart, breakEnd,
-          sunStartTime, sunEndTime, sunServiceDuration, sunCleanDuration
-        };
-        alert(t.alertSaved);
+      if (![startTime,endTime,sunStartTime,sunEndTime].every(v => Number.isFinite(scheduleMinutes(v))) || startTime === endTime || sunStartTime === sunEndTime || ![serviceDuration,sunServiceDuration].every(v => Number.isInteger(v) && v > 0) || ![cleanDuration,sunCleanDuration].every(v => Number.isInteger(v) && v >= 0) || Boolean(breakStart) !== Boolean(breakEnd)) {
+        alert(currentLang === 'bg' ? 'Провери началния и крайния час, почивката и продължителността.' : 'Revisa las horas, el descanso y la duración.'); return;
+      }
+      const btn = document.getElementById('txt-save-btn');
+      if (btn.disabled) return;
+      const next = {startTime, endTime, serviceDuration, cleanDuration, breakStart, breakEnd,
+        sunStartTime, sunEndTime, sunServiceDuration, sunCleanDuration};
+      btn.disabled = true;
+      scheduleStatus('Записване във Firebase… Изчакай потвърждение.');
+      const ref = db.collection('settings').doc('schedule');
+      try {
+        await ref.set(next, {merge:true});
+        const saved = await ref.get({source:'server'});
+        if (!saved.exists || Object.keys(next).some(key => saved.data()[key] !== next[key])) {
+          throw new Error('Сървърът върна различен график.');
+        }
+        currentSettings = {...currentSettings, ...saved.data()};
+        scheduleStatus('Потвърден запис: ' + startTime + ' – ' + endTime);
         updateManualAvailableSlots();
-      }).catch(err => alert('Грешка: ' + err.message));
+        alert(t.alertSaved);
+      } catch (err) {
+        scheduleStatus('Графикът не е потвърден: ' + (err.code || '') + ' / ' + err.message, true);
+        alert('Грешка при запис: ' + (err.code || '') + ' / ' + err.message);
+      } finally { btn.disabled = false; }
     }
 
     function loadDaysOff() {
-      db.collection('settings').doc('daysOff').get().then(doc => {
+      db.collection('settings').doc('daysOff').get({source:'server'}).then(doc => {
+        adminDaysReady=true;
         if (doc.exists && doc.data().dates) {
           currentDaysOff = doc.data().dates;
-          renderDaysOffList();
-          updateManualAvailableSlots();
-        }
-      });
+        } else currentDaysOff=[];
+        renderDaysOffList();
+        updateManualAvailableSlots();
+      }).catch(err=>{adminDaysReady=false;console.error(err);});
     }
 
     function addDayOff() {
@@ -816,9 +1045,6 @@
       });
     }
 
-    /* ============================================================ */
-    /* 🎟️ КАРТИ ЗА ЛОЯЛНОСТ (АДМИН КОНТРОЛ) */
-    /* ============================================================ */
     function listenToLoyaltyCards() {
       db.collection('loyaltyCards').onSnapshot(snapshot => {
         loyaltyCards = [];
@@ -978,8 +1204,8 @@
       const card = loyaltyCards.find(c => c.id === cardId);
       if (!card) return;
       const current = Math.min(Number(card.stamps) || 0, 5);
-      if (current < 5) return; // заключено докато не са събрани 5/5 печата
-      if (card.redeemed) return; // вече е отбелязано - изчаква анулиране
+      if (current < 5) return;
+      if (card.redeemed) return;
 
       if (!confirm(t.loyaltyConfirmReset)) return;
 
