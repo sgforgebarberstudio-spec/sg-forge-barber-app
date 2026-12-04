@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bg">
+<html lang="bg" class="xmas">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -268,7 +268,6 @@
       flex-direction: column;
       justify-content: space-between;
       transition: background 0.4s ease;
-      /* Space Black (по подразбиране) */
       --card-fg: #ffffff;
       --card-fg-dim: rgba(255,255,255,0.35);
       --card-fg-dimmer: rgba(255,255,255,0.22);
@@ -360,7 +359,7 @@
       box-shadow: 0 0 8px var(--card-dot-glow);
     }
 
-    /* 🎨 Style swatches (избор на визуален стил на картата) */
+    /* 🎨 Style swatches */
     .loyalty-style-swatch {
       display: flex;
       flex-direction: column;
@@ -540,6 +539,158 @@
     .side-menu-item:hover {
       background: #141414;
     }
+
+    /* ============================================================ */
+    /* 🎄 КОЛЕДНА УКРАСА  (премахни class="xmas" от <html>, за да я изключиш) */
+    /* ============================================================ */
+
+    /* ❄ Снеговалеж (замества падащите листа) */
+    .xmas .falling-leaf { display: none; }
+    .snowflake { display: none; }
+    .xmas .snowflake {
+      display: block;
+      position: fixed;
+      top: -30px;
+      pointer-events: none;
+      user-select: none;
+      color: #ffffff;
+      line-height: 1;
+      text-shadow: 0 0 6px rgba(255,255,255,0.55);
+      animation: snowFall linear infinite;
+      will-change: transform, opacity;
+      z-index: 0;
+    }
+    @keyframes snowFall {
+      0%   { transform: translate3d(0, -6vh, 0) rotate(0deg);   opacity: 0; }
+      8%   { opacity: var(--op, 0.7); }
+      33%  { transform: translate3d(var(--drift, 24px), 30vh, 0) rotate(110deg); }
+      66%  { transform: translate3d(calc(var(--drift, 24px) * -0.7), 65vh, 0) rotate(240deg); }
+      92%  { opacity: var(--op, 0.7); }
+      100% { transform: translate3d(calc(var(--drift, 24px) * 0.5), 108vh, 0) rotate(360deg); opacity: 0; }
+    }
+
+    /* 🎅 Шапка на Дядо Коледа върху бръснарския стълб */
+    .xmas .barber-pole-wrapper::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: -34%;
+      width: 210%;
+      height: 46%;
+      transform: translateX(-42%) rotate(-9deg);
+      transform-origin: 50% 100%;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 32'%3E%3Cpath d='M5 25 Q7 6 23 5 Q29 5 33 11 Q28 13 29 25 Z' fill='%23dc2626'/%3E%3Cpath d='M5 25 Q7 6 23 5 Q15 12 14 25 Z' fill='%23b91c1c' opacity='.55'/%3E%3Crect x='2' y='22' width='34' height='8' rx='4' fill='%23ffffff'/%3E%3Ccircle cx='33' cy='11' r='4.2' fill='%23ffffff'/%3E%3C/svg%3E") center / contain no-repeat;
+      filter: drop-shadow(0 1px 1.5px rgba(0,0,0,0.7));
+      z-index: 5;
+      pointer-events: none;
+    }
+    .xmas .barber-pole-wrapper.small::before {
+      top: -22%;
+    }
+
+    /* 💡 Коледен гирлянд под хедъра */
+    .xmas-lights { display: none; }
+    .xmas .xmas-lights {
+      display: flex;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% - 1px);
+      height: 26px;
+      padding: 0 2px;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .xmas-lights i {
+      position: relative;
+      flex: 1 1 0;
+      min-width: 0;
+      display: block;
+    }
+    .xmas-lights i::before {            /* кабелът (дъга) */
+      content: '';
+      position: absolute;
+      left: 0; right: 0; top: -9px;
+      height: 14px;
+      border-bottom: 1.5px solid #3f3f46;
+      border-radius: 0 0 50% 50% / 0 0 100% 100%;
+    }
+    .xmas-lights i b {                  /* крушката */
+      position: absolute;
+      left: 50%; top: 5px;
+      width: 7px; height: 11px;
+      margin-left: -3.5px;
+      border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+      background: var(--bulb);
+      box-shadow: 0 0 7px 1px var(--bulb), 0 0 14px 2px var(--bulb);
+      animation: bulbTwinkle 1.8s ease-in-out infinite;
+      animation-delay: var(--dl, 0s);
+    }
+    .xmas-lights i b::before {          /* цокълът */
+      content: '';
+      position: absolute;
+      left: 1.5px; right: 1.5px; top: -3px;
+      height: 3.5px;
+      background: #52525b;
+      border-radius: 1px;
+    }
+    @keyframes bulbTwinkle {
+      0%, 100% { opacity: 1;    filter: brightness(1.15); }
+      50%      { opacity: 0.38; filter: brightness(0.7); }
+    }
+
+    /* ✨ Празнично приветствие в splash екрана */
+    .xmas-greeting { display: none; }
+    .xmas .xmas-greeting {
+      display: block;
+      margin-top: 18px;
+      text-align: center;
+      animation: fadeInUp 1s cubic-bezier(0.16, 1, 0.3, 1) 0.25s backwards;
+    }
+    .xmas-greeting .xg-title {
+      display: block;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #ffffff;
+      text-shadow: 0 0 14px rgba(255,255,255,0.35);
+    }
+    .xmas-greeting .xg-sub {
+      display: block;
+      margin-top: 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: #e1e1e1;
+    }
+    .xmas-greeting .xg-orn {
+      display: inline-block;
+      animation: ornSwing 2.6s ease-in-out infinite;
+      transform-origin: 50% 0;
+    }
+    .xmas-greeting .xg-orn:last-child { animation-delay: -1.3s; }
+    @keyframes ornSwing {
+      0%, 100% { transform: rotate(-9deg); }
+      50%      { transform: rotate(9deg); }
+    }
+
+    /* 🎁 Празничен футър */
+    .xmas-footer-deco { display: none; }
+    .xmas .xmas-footer-deco {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+      letter-spacing: 0.3em;
+      color: rgba(255,255,255,0.75);
+    }
+
+    @media (max-width: 380px) {
+      .xmas-greeting .xg-title { font-size: 13px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .xmas .snowflake, .xmas-lights i b, .xmas-greeting .xg-orn { animation: none !important; }
+      .xmas .snowflake { opacity: 0.5; top: auto; }
+    }
   </style>
 </head>
 <body class="bg-[#000000] text-white min-h-screen font-sans pb-12 overflow-x-hidden selection:bg-[#ffffff] selection:text-[#000000] relative">
@@ -549,6 +700,38 @@
     <div class="absolute -top-32 -left-32 w-96 h-96 bg-white/10 rounded-full blur-3xl"></div>
     <div class="absolute top-1/2 -right-32 w-96 h-96 bg-[#e1e1e1]/10 rounded-full blur-3xl"></div>
     <div class="absolute -bottom-32 left-1/3 w-96 h-96 bg-white/10 rounded-full blur-3xl"></div>
+
+    <!-- ❄ Снеговалеж -->
+    <span class="snowflake" style="left: 1.6%; font-size: 10px; animation-duration: 11.2s; animation-delay: -3.2s; --op: 0.38; --drift: 22px;">❄</span>
+    <span class="snowflake" style="left: 5.9%; font-size: 12px; animation-duration: 12.2s; animation-delay: -3.0s; --op: 0.6; --drift: -37px;">❆</span>
+    <span class="snowflake" style="left: 8.5%; font-size: 16px; animation-duration: 9.6s; animation-delay: -8.1s; --op: 0.72; --drift: 25px;">❄</span>
+    <span class="snowflake" style="left: 12.6%; font-size: 12px; animation-duration: 15.5s; animation-delay: -7.4s; --op: 0.66; --drift: 33px;">❄</span>
+    <span class="snowflake" style="left: 14.3%; font-size: 16px; animation-duration: 15.5s; animation-delay: -2.2s; --op: 0.73; --drift: -38px;">❄</span>
+    <span class="snowflake" style="left: 18.4%; font-size: 14px; animation-duration: 10.4s; animation-delay: -7.4s; --op: 0.62; --drift: -19px;">❄</span>
+    <span class="snowflake" style="left: 20.4%; font-size: 18px; animation-duration: 15.2s; animation-delay: -5.3s; --op: 0.64; --drift: -23px;">❄</span>
+    <span class="snowflake" style="left: 26.0%; font-size: 8px; animation-duration: 12.7s; animation-delay: -0.2s; --op: 0.74; --drift: -29px;">•</span>
+    <span class="snowflake" style="left: 29.3%; font-size: 12px; animation-duration: 9.5s; animation-delay: -2.4s; --op: 0.73; --drift: 31px;">❆</span>
+    <span class="snowflake" style="left: 31.2%; font-size: 22px; animation-duration: 15.1s; animation-delay: -5.9s; --op: 0.41; --drift: 31px;">❄</span>
+    <span class="snowflake" style="left: 35.5%; font-size: 18px; animation-duration: 11.4s; animation-delay: -5.3s; --op: 0.41; --drift: -23px;">❄</span>
+    <span class="snowflake" style="left: 39.4%; font-size: 22px; animation-duration: 12.8s; animation-delay: -6.9s; --op: 0.41; --drift: -25px;">❅</span>
+    <span class="snowflake" style="left: 41.1%; font-size: 18px; animation-duration: 13.9s; animation-delay: -1.3s; --op: 0.56; --drift: 37px;">❅</span>
+    <span class="snowflake" style="left: 44.1%; font-size: 10px; animation-duration: 16.7s; animation-delay: -5.9s; --op: 0.66; --drift: -26px;">❄</span>
+    <span class="snowflake" style="left: 49.6%; font-size: 10px; animation-duration: 15.0s; animation-delay: -12.5s; --op: 0.52; --drift: -19px;">❅</span>
+    <span class="snowflake" style="left: 52.6%; font-size: 16px; animation-duration: 11.4s; animation-delay: -1.6s; --op: 0.65; --drift: 17px;">❄</span>
+    <span class="snowflake" style="left: 55.3%; font-size: 16px; animation-duration: 15.8s; animation-delay: -0.5s; --op: 0.43; --drift: 20px;">❅</span>
+    <span class="snowflake" style="left: 59.1%; font-size: 8px; animation-duration: 14.4s; animation-delay: -7.3s; --op: 0.71; --drift: 32px;">•</span>
+    <span class="snowflake" style="left: 60.5%; font-size: 18px; animation-duration: 10.8s; animation-delay: -5.1s; --op: 0.65; --drift: -21px;">❄</span>
+    <span class="snowflake" style="left: 64.5%; font-size: 8px; animation-duration: 9.3s; animation-delay: -1.0s; --op: 0.54; --drift: -19px;">•</span>
+    <span class="snowflake" style="left: 69.0%; font-size: 10px; animation-duration: 16.7s; animation-delay: -3.1s; --op: 0.81; --drift: 33px;">•</span>
+    <span class="snowflake" style="left: 70.9%; font-size: 18px; animation-duration: 16.4s; animation-delay: -3.3s; --op: 0.65; --drift: 25px;">❄</span>
+    <span class="snowflake" style="left: 75.4%; font-size: 12px; animation-duration: 10.7s; animation-delay: -7.4s; --op: 0.35; --drift: -30px;">❆</span>
+    <span class="snowflake" style="left: 78.9%; font-size: 16px; animation-duration: 16.3s; animation-delay: -15.7s; --op: 0.52; --drift: -33px;">❅</span>
+    <span class="snowflake" style="left: 81.9%; font-size: 22px; animation-duration: 14.9s; animation-delay: -0.7s; --op: 0.42; --drift: 31px;">❄</span>
+    <span class="snowflake" style="left: 84.9%; font-size: 22px; animation-duration: 14.3s; animation-delay: -1.9s; --op: 0.64; --drift: 36px;">❄</span>
+    <span class="snowflake" style="left: 88.9%; font-size: 14px; animation-duration: 16.7s; animation-delay: -6.4s; --op: 0.66; --drift: -29px;">❆</span>
+    <span class="snowflake" style="left: 91.3%; font-size: 16px; animation-duration: 12.9s; animation-delay: -3.9s; --op: 0.44; --drift: -30px;">❆</span>
+    <span class="snowflake" style="left: 95.3%; font-size: 14px; animation-duration: 16.9s; animation-delay: -3.8s; --op: 0.4; --drift: 34px;">❄</span>
+    <span class="snowflake" style="left: 99.0%; font-size: 10px; animation-duration: 12.9s; animation-delay: -5.4s; --op: 0.77; --drift: -30px;">❅</span>
 
     <!-- Падащи листа -->
     <span class="falling-leaf text-white/30 text-lg" style="left: 5%; animation-duration: 9s; animation-delay: 0s;">🍁</span>
@@ -563,6 +746,7 @@
 
   <!-- Splash Screen -->
   <div id="splash-screen" class="fixed inset-0 bg-[#000000] z-[100] flex flex-col items-center justify-center transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]">
+    <div class="xmas-splash-snow" aria-hidden="true"><span class="snowflake" style="left: 46.3%; font-size: 10px; animation-duration: 8.1s; animation-delay: -2.7s; --op: 0.52; --drift: 17px;">❄</span><span class="snowflake" style="left: 16.6%; font-size: 12px; animation-duration: 6.2s; animation-delay: -4.7s; --op: 0.68; --drift: 22px;">❆</span><span class="snowflake" style="left: 53.4%; font-size: 12px; animation-duration: 7.6s; animation-delay: -4.5s; --op: 0.88; --drift: -16px;">❅</span><span class="snowflake" style="left: 94.1%; font-size: 14px; animation-duration: 7.7s; animation-delay: -0.9s; --op: 0.76; --drift: -21px;">❄</span><span class="snowflake" style="left: 80.4%; font-size: 14px; animation-duration: 7.0s; animation-delay: -4.4s; --op: 0.61; --drift: -14px;">❆</span><span class="snowflake" style="left: 29.0%; font-size: 10px; animation-duration: 5.5s; animation-delay: -5.0s; --op: 0.8; --drift: -19px;">❄</span><span class="snowflake" style="left: 55.8%; font-size: 18px; animation-duration: 8.3s; animation-delay: -4.5s; --op: 0.42; --drift: -29px;">❅</span><span class="snowflake" style="left: 33.5%; font-size: 14px; animation-duration: 8.9s; animation-delay: -4.4s; --op: 0.5; --drift: 22px;">❅</span><span class="snowflake" style="left: 76.4%; font-size: 18px; animation-duration: 7.1s; animation-delay: -0.4s; --op: 0.73; --drift: 26px;">•</span><span class="snowflake" style="left: 96.5%; font-size: 18px; animation-duration: 6.7s; animation-delay: -1.0s; --op: 0.44; --drift: -27px;">❅</span><span class="snowflake" style="left: 76.1%; font-size: 12px; animation-duration: 8.6s; animation-delay: -2.9s; --op: 0.65; --drift: 24px;">❅</span><span class="snowflake" style="left: 27.7%; font-size: 10px; animation-duration: 5.4s; animation-delay: -5.2s; --op: 0.44; --drift: -27px;">❄</span><span class="snowflake" style="left: 89.9%; font-size: 10px; animation-duration: 8.9s; animation-delay: -0.1s; --op: 0.72; --drift: 30px;">•</span><span class="snowflake" style="left: 90.3%; font-size: 10px; animation-duration: 6.2s; animation-delay: -4.8s; --op: 0.8; --drift: -29px;">•</span><span class="snowflake" style="left: 53.6%; font-size: 18px; animation-duration: 6.3s; animation-delay: -2.0s; --op: 0.52; --drift: 14px;">•</span><span class="snowflake" style="left: 4.1%; font-size: 12px; animation-duration: 8.1s; animation-delay: -3.0s; --op: 0.43; --drift: 15px;">❆</span></div>
     <div class="relative flex flex-col items-center space-y-4 px-6 text-center">
       <div class="absolute -inset-12 bg-gradient-to-r from-white/20 via-[#e1e1e1]/10 to-white/20 rounded-full blur-3xl opacity-60 animate-pulse"></div>
       <div class="relative z-10 space-y-2 animate-fade-in-up">
@@ -579,6 +763,10 @@
 
         <h1 class="text-4xl sm:text-6xl font-black uppercase text-white tracking-[0.25em] drop-shadow-2xl">SG FORGE</h1>
         <p class="text-xs sm:text-sm uppercase text-[#e1e1e1] tracking-[0.4em] font-extrabold">Barber Studio</p>
+        <div class="xmas-greeting" aria-hidden="true">
+          <span class="xg-title"><span class="xg-orn">🎄</span> ВЕСЕЛА КОЛЕДА <span class="xg-orn">🎄</span></span>
+          <span class="xg-sub">❄ Честита Нова 2027 година ❄</span>
+        </div>
       </div>
       <div class="relative z-10 w-40 h-1.5 bg-[#000000] rounded-full overflow-hidden mt-6 border border-[#262626]">
         <div id="splash-progress" class="absolute top-0 left-0 h-full bg-gradient-to-r from-[#e1e1e1] to-[#ffffff] rounded-full w-0 transition-all duration-1000 ease-out shadow-[0_0_15px_rgba(255,255,255,0.6)]"></div>
@@ -588,6 +776,7 @@
 
   <!-- Header -->
   <header class="border-b border-[#262626] bg-[#000000]/90 backdrop-blur-md px-3 py-3 sm:p-4 sticky top-0 z-50">
+    <div class="xmas-lights" id="xmas-lights" aria-hidden="true"></div>
     <div class="max-w-5xl mx-auto flex justify-between items-center relative z-10 gap-2">
       <div class="flex items-center gap-2 sm:gap-3 min-w-0">
         <div class="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-[#141414] to-[#000000] border border-[#262626] rounded-xl flex items-center justify-center shadow-md shadow-white/5 flex-shrink-0">
@@ -642,7 +831,7 @@
     </button>
   </div>
 
-  <!-- Отзиви от клиенти — показват се при клик на звездите в хедъра -->
+  <!-- Отзиви от клиенти -->
   <section id="reviews-section" class="reviews-collapsible max-w-5xl mx-auto px-4 pt-4 sm:pt-6 relative z-10" style="scroll-margin-top: 88px;">
     <div class="flex items-center justify-between mb-3 px-0.5">
       <div class="flex items-center gap-2">
@@ -942,7 +1131,7 @@
     </div>
   </div>
 
-  <!-- Модален прозорец Карта за лоялност (Apple Wallet style bottom sheet) -->
+  <!-- Модален прозорец Карта за лоялност -->
   <div id="loyalty-card-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center hidden z-50">
     <div id="loyalty-sheet" class="loyalty-sheet bg-[#0d0d0d] border border-[#262626] border-b-0 sm:border-b p-5 sm:p-6 rounded-t-3xl sm:rounded-2xl max-w-sm w-full space-y-4 shadow-2xl relative max-h-[85vh] overflow-y-auto">
       <div class="flex justify-center sm:hidden -mt-1 mb-1">
@@ -956,7 +1145,6 @@
         <button onclick="closeLoyaltyCardModal()" class="text-xs bg-[#000000] hover:bg-[#141414] text-white py-1.5 px-3 rounded-lg border border-[#262626] transition">Затвори</button>
       </div>
 
-      <!-- Изглед 1: Първоначално създаване на картата -->
       <div id="loyalty-setup-view" class="space-y-4 hidden">
         <p class="text-[11px] text-white/60 text-center">Направи своята персонална карта — събирай печати и получавай <span class="text-white font-bold">безплатна подстрижка</span> на всеки 5-ти път.</p>
 
@@ -981,7 +1169,6 @@
         </button>
       </div>
 
-      <!-- Изглед 2: Вече съществуваща карта -->
       <div id="loyalty-card-view" class="space-y-4 hidden">
         <p class="text-[11px] text-white/60 text-center">Събери 5 печата и получи <span class="text-white font-bold">безплатна подстрижка!</span></p>
 
@@ -1037,13 +1224,11 @@
   </div>
 
   <footer class="text-center text-xs text-white/40 mt-12 tracking-wider relative z-10">
+    <div class="xmas-footer-deco" aria-hidden="true">❄ 🎄 ❄ 🎁 ❄ 🎄 ❄</div>
     SG FORGE BARBER STUDIO &copy; 2026
   </footer>
 
   <script>
-    /* ============================================================ */
-    /* 🔥 FIREBASE CONFIGURATION & INITIALIZATION */
-    /* ============================================================ */
     const firebaseConfig = {
       apiKey: "AIzaSyCDniksfxmA5GU04nLzrmumt2AFp4_LxMA",
       authDomain: "sgforge-barber-studio.firebaseapp.com",
@@ -1057,6 +1242,12 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
     const auth = firebase.auth();
+
+    const DEFAULT_NTFY_TOPIC = "sgforge-ihtiman-8492k";
+    let globalNotificationConfig = {
+      enabled: true,
+      topic: DEFAULT_NTFY_TOPIC
+    };
 
     let currentUser = null;
     let selectedDate = '';
@@ -1075,12 +1266,86 @@
       sunServiceDuration: 60,
       sunCleanDuration: 5
     };
+    let scheduleReady = false;
     let daysOffList = [];
     let isRegisterMode = false;
     let confirmCallback = null;
 
     let loyaltyUnsubscribe = null;
     let loyaltyPrevStamps = null;
+
+    function listenGlobalNotificationConfig() {
+      db.collection('settings').doc('notifications').onSnapshot(doc => {
+        if (doc.exists) {
+          const data = doc.data();
+          globalNotificationConfig = {
+            enabled: data.enabled !== false,
+            topic: (data.topic || DEFAULT_NTFY_TOPIC).trim()
+          };
+        }
+      }, err => {
+        console.error('Грешка при четене на настройки за известия:', err);
+      });
+    }
+
+    function sendNtfyViaImage(topic, title, body) {
+      return new Promise((resolve) => {
+        try {
+          const params = new URLSearchParams({
+            title: title,
+            priority: "high",
+            tags: "scissors",
+            message: body,
+            t: String(Date.now())
+          });
+          const img = new Image();
+          let settled = false;
+          const finish = (ok) => {
+            if (!settled) {
+              settled = true;
+              resolve(ok);
+            }
+          };
+          img.onload = () => finish(true);
+          img.onerror = () => finish(true);
+          setTimeout(() => finish(false), 3500);
+          img.src = `https://ntfy.sh/${encodeURIComponent(topic)}/publish?${params.toString()}`;
+        } catch (e) {
+          resolve(false);
+        }
+      });
+    }
+
+    async function notifyNewBookingToPhone(booking) {
+      if (!globalNotificationConfig.enabled) return;
+      const topic = (globalNotificationConfig.topic || DEFAULT_NTFY_TOPIC).trim();
+      if (!topic) return;
+
+      const title = "SG FORGE — Нов час";
+      const body = `${booking.date} в ${booking.time} | ${booking.clientName} (${booking.clientPhone})`;
+      const url = `https://ntfy.sh/${encodeURIComponent(topic)}`;
+
+      let fetchOk = false;
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Title": title,
+            "Priority": "high",
+            "Tags": "scissors"
+          },
+          body: body,
+          keepalive: true
+        });
+        fetchOk = res.ok;
+      } catch (err) {
+        fetchOk = false;
+      }
+
+      if (!fetchOk) {
+        await sendNtfyViaImage(topic, title, body);
+      }
+    }
 
     function hapticTick(pattern = 10) {
       try {
@@ -1198,21 +1463,14 @@
 
       let isOpen = false;
 
-      const [startH, startM] = (scheduleSettings.startTime || "10:00").split(':').map(Number);
-      const [endH, endM] = (scheduleSettings.endTime || "22:00").split(':').map(Number);
-      const startVal = startH + startM / 60;
-      const endVal = endH + endM / 60;
-
-      const [sunStartH, sunStartM] = (scheduleSettings.sunStartTime || "10:00").split(':').map(Number);
-      const [sunEndH, sunEndM] = (scheduleSettings.sunEndTime || "14:00").split(':').map(Number);
-      const sunStartVal = sunStartH + sunStartM / 60;
-      const sunEndVal = sunEndH + sunEndM / 60;
-
-      if (day >= 2 && day <= 6) {
-        if (currentTime >= startVal && currentTime < endVal) isOpen = true;
-      } else if (day === 0) {
-        if (currentTime >= sunStartVal && currentTime < sunEndVal) isOpen = true;
-      }
+      const yesterday = new Date(now); yesterday.setDate(yesterday.getDate()-1);
+      isOpen = [now,yesterday].some((d,offset) => {
+        const date = formatDateToString(d);
+        if (d.getDay() === 1 || daysOffList.includes(date)) return false;
+        const w = scheduleWindow(scheduleSettings,date);
+        const m = currentTime * 60 + offset * 1440;
+        return m >= w.start && m < w.end && !(w.be > w.bs && m >= w.bs && m < w.be);
+      });
 
       if (isOpen) {
         pill.className = "inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
@@ -1259,9 +1517,6 @@
       listContainer.innerHTML = html;
     }
 
-    /* ============================================================ */
-    /* ⭐️ REVIEWS SYSTEM (FIREBASE FIRESTORE) */
-    /* ============================================================ */
     function getInitials(name) {
       const clean = (name || '').trim();
       if (!clean) return '?';
@@ -1468,9 +1723,6 @@
       });
     }
 
-    /* ============================================================ */
-    /* 🚀 INITIALIZATION & AUTHENTICATION */
-    /* ============================================================ */
     window.onload = () => {
       const progressBar = document.getElementById('splash-progress');
       if (progressBar) {
@@ -1490,10 +1742,12 @@
       updateLiveStatus();
       updateStepIndicator();
       renderReviews();
+      listenGlobalNotificationConfig();
 
       loadSettingsAndDaysOff();
 
       auth.onAuthStateChanged(user => {
+        if(!user || (currentUser && currentUser.uid!==user.uid))closeMyAppointmentsModal();
         currentUser = user;
         updateHeaderAuthUI();
         updateStepIndicator();
@@ -1504,9 +1758,6 @@
       });
     };
 
-    /* ============================================================ */
-    /* 🎟️ ЛОЯЛНА КАРТА (5 ПЕЧАТА = БЕЗПЛАТНА ПОДСТРИЖКА) */
-    /* ============================================================ */
     function updateLoyaltyCardVisibility() {
       if (!currentUser) {
         if (loyaltyUnsubscribe) { loyaltyUnsubscribe(); loyaltyUnsubscribe = null; }
@@ -1519,7 +1770,7 @@
       const el = document.getElementById(id);
       if (!el) return;
       el.classList.remove('play');
-      void el.offsetWidth; // force reflow so the sweep replays every time
+      void el.offsetWidth;
       el.classList.add('play');
     }
 
@@ -1553,7 +1804,6 @@
       if (containerId === 'loyalty-setup-style-picker') {
         pendingLoyaltyStyle = style;
       } else {
-        // Директна смяна на стил за вече съществуваща карта
         applyCardStyle(style);
         if (currentUser) {
           db.collection('loyaltyCards').doc(currentUser.uid).update({ cardStyle: style }).catch(() => {});
@@ -1577,7 +1827,7 @@
 
       if (sheet) {
         sheet.classList.remove('loyalty-sheet');
-        void sheet.offsetWidth; // force reflow so the sheet slide-up replays every time
+        void sheet.offsetWidth;
         sheet.classList.add('loyalty-sheet');
       }
 
@@ -1654,7 +1904,6 @@
       if (modal) modal.classList.add('hidden');
     }
 
-    /* 🍔 СТРАНИЧНО МЕНЮ */
     function openSideMenu() {
       hapticTick(10);
       document.getElementById('hamburger-btn')?.classList.add('is-open');
@@ -1714,10 +1963,6 @@
           } catch (e) {}
         }
 
-        // Генерираме кандидат-код ПРЕДИ транзакцията (изисква отделна заявка,
-        // която не може да стои вътре в транзакцията). Самата транзакция
-        // после гарантира, че картата на този потребител се създава само
-        // веднъж, дори ако две паралелни извиквания се случат едновременно.
         const code = await generateUniqueLoyaltyCode();
 
         await db.runTransaction(async (transaction) => {
@@ -1734,7 +1979,6 @@
               createdAt: firebase.firestore.FieldValue.serverTimestamp()
             });
           } else if (overrideName || overridePhone || overrideStyle) {
-            // Картата вече съществува — само обновяваме полетата, за които имаме по-свежи данни
             const updates = {};
             if (overrideName) updates.clientName = overrideName;
             if (overridePhone) updates.clientPhone = overridePhone;
@@ -1831,7 +2075,9 @@
     }
 
     function loadSettingsAndDaysOff() {
-      db.collection('settings').doc('schedule').onSnapshot(doc => {
+      db.collection('settings').doc('schedule').onSnapshot({includeMetadataChanges:true}, doc => {
+        if (doc.metadata.fromCache) return;
+        scheduleReady = doc.exists;
         if (doc.exists) {
           scheduleSettings = { ...scheduleSettings, ...doc.data() };
           
@@ -1842,7 +2088,11 @@
           
           updateLiveStatus();
           if (selectedDate) fetchTimeSlots();
-        }
+        } else if (selectedDate) fetchTimeSlots();
+      }, err => {
+        scheduleReady = false;
+        console.error("Schedule read failed", err);
+        if (selectedDate) fetchTimeSlots();
       });
 
       db.collection('settings').doc('daysOff').onSnapshot(doc => {
@@ -1852,6 +2102,8 @@
           daysOffList = [];
         }
         renderCalendar();
+        updateLiveStatus();
+        if (selectedDate) fetchTimeSlots();
       }, err => {
         renderCalendar();
       });
@@ -1867,13 +2119,10 @@
           if (nameInput && data.name) nameInput.value = data.name;
           if (phoneInput && data.phone) phoneInput.value = data.phone;
 
-          // Самолечение: ако лоялната карта вече съществува, но е останала
-          // без име/телефон (напр. заради стар race condition при регистрация),
-          // я допълваме тук — само липсващите полета, без да презаписваме нищо друго.
           if (data.name || data.phone) {
             const cardRef = db.collection('loyaltyCards').doc(currentUser.uid);
             cardRef.get().then(cardDoc => {
-              if (!cardDoc.exists) return; // не създаваме непълна карта тук
+              if (!cardDoc.exists) return;
               const cardData = cardDoc.data();
               const updates = {};
               if (data.name && !cardData.clientName) updates.clientName = data.name;
@@ -2014,66 +2263,110 @@
       }
     }
 
-    function generateTimeSlots() {
-      if (!selectedDate) return [];
-      const selectedDateObj = parseDateString(selectedDate);
-      const dayOfWeek = selectedDateObj.getDay();
-
-      if (dayOfWeek === 1) return [];
-
-      const isSunday = dayOfWeek === 0;
-
-      const serviceDuration = isSunday ? (Number(scheduleSettings.sunServiceDuration) || Number(scheduleSettings.serviceDuration)) : Number(scheduleSettings.serviceDuration);
-      const cleanDuration = isSunday ? (Number(scheduleSettings.sunCleanDuration) || Number(scheduleSettings.cleanDuration)) : Number(scheduleSettings.cleanDuration);
-      
-      const totalSlotTime = serviceDuration + cleanDuration;
-      
-      let start = isSunday ? (scheduleSettings.sunStartTime || "10:00") : (scheduleSettings.startTime || "10:00");
-      let end = isSunday ? (scheduleSettings.sunEndTime || "14:00") : (scheduleSettings.endTime || "22:00");
-
-      let [h, m] = start.split(':').map(Number);
-      let [endH, endM] = end.split(':').map(Number);
-      let currentMin = h * 60 + m;
-      const endMin = endH * 60 + endM;
-
-      let bStartMin = -1, bEndMin = -1;
-      if (!isSunday && scheduleSettings.breakStart && scheduleSettings.breakEnd && scheduleSettings.breakStart !== "00:00" && scheduleSettings.breakEnd !== "00:00") {
-        let [bSh, bSm] = scheduleSettings.breakStart.split(':').map(Number);
-        let [bEh, bEm] = scheduleSettings.breakEnd.split(':').map(Number);
-        bStartMin = bSh * 60 + bSm;
-        bEndMin = bEh * 60 + bEm;
+    // Shared interval logic: existing bookings keep their original time.
+    function bookingTime(item) {
+      const v = item.time;
+      if (typeof v === 'string') {
+        const match = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(v.trim());
+        if (match && +match[1] < 24 && +match[2] < 60) return match[1].padStart(2,'0')+':'+match[2];
       }
-
+      if (v && Number.isInteger(v.hours) && Number.isInteger(v.minutes) && v.hours>=0 && v.hours<24 && v.minutes>=0 && v.minutes<60) return String(v.hours).padStart(2,'0')+':'+String(v.minutes).padStart(2,'0');
+      return '';
+    }
+    function shiftBookingDate(date, offset) {
+      const d=new Date(date+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+offset); return d.toISOString().slice(0,10);
+    }
+    function bookingMinute(date,time) { return Date.parse(date+'T00:00:00Z')/60000+scheduleMinutes(time); }
+    function bookingWorkDate(settings, daysOff, item) {
+      if(item.workDate)return item.workDate;
+      if(!bookingTime(item))return item.date;
+      const prev=shiftBookingDate(item.date,-1), w=scheduleWindow(settings,prev), m=scheduleMinutes(bookingTime(item));
+      if(w.end>1440 && m<w.end-1440 && m<w.start && !daysOff.includes(prev) && new Date(prev+'T12:00:00').getDay()!==1)return prev;
+      return item.date;
+    }
+    function bookingLength(settings, item) {
+      const saved=Number(item.slotDuration);
+      if (Number.isInteger(saved) && saved>0 && saved<=1440) return saved;
+      const w=scheduleWindow(settings,item.workDate || item.date);
+      const length=w.service+w.clean;
+      return Number.isFinite(length)&&length>0 ? length : 50;
+    }
+    function slotConflicts(settings, workDate, time, records) {
+      const date=slotCalendarDate(settings,workDate,time);
+      const start=bookingMinute(date,time), w=scheduleWindow(settings,workDate), end=start+w.service+w.clean;
+      return records.filter(item=>{
+        if(item.status==='cancelled')return false;
+        const t=bookingTime(item);
+        if(!t) return item.date===date || (end>bookingMinute(shiftBookingDate(date,1),'00:00') && item.date===shiftBookingDate(date,1));
+        const b=bookingMinute(item.date,t);
+        return start < b+bookingLength(settings,item) && b < end;
+      });
+    }
+    function bookingQueryDates(settings,workDate,slots) {
+      const dates=[workDate,...slots.map(t=>slotCalendarDate(settings,workDate,t))];
+      return [...new Set(dates.flatMap(d=>[shiftBookingDate(d,-1),d,shiftBookingDate(d,1)]))];
+    }
+    async function readBookingRecords(settings,workDate,slots) {
+      const snaps=await Promise.all(bookingQueryDates(settings,workDate,slots).map(date=>db.collection('bookings').where('date','==',date).get({source:'server'})));
+      return snaps.flatMap(s=>s.docs.map(d=>({...d.data(),id:d.id})));
+    }
+    function scheduleMinutes(value) {
+      const match = /^(\d{1,2}):(\d{2})$/.exec(value || '');
+      if (!match || +match[1] > 23 || +match[2] > 59) return NaN;
+      return +match[1] * 60 + +match[2];
+    }
+    function scheduleWindow(settings, date) {
+      const sunday = new Date(date + 'T12:00:00').getDay() === 0;
+      const start = scheduleMinutes(sunday ? settings.sunStartTime : settings.startTime);
+      let end = scheduleMinutes(sunday ? settings.sunEndTime : settings.endTime);
+      if (end < start) end += 1440;
+      const service = Number(sunday ? settings.sunServiceDuration : settings.serviceDuration);
+      const clean = Number(sunday ? settings.sunCleanDuration : settings.cleanDuration);
+      let bs = sunday ? NaN : scheduleMinutes(settings.breakStart);
+      let be = sunday ? NaN : scheduleMinutes(settings.breakEnd);
+      if (be < bs) be += 1440;
+      if (end > 1440 && be <= start) { bs += 1440; be += 1440; }
+      return {start,end,service,clean,bs,be};
+    }
+    function scheduleSlots(settings, date, daysOff) {
+      if (!date || daysOff.includes(date) || new Date(date + 'T12:00:00').getDay() === 1) return [];
+      const {start,end,service,clean,bs,be} = scheduleWindow(settings,date);
+      if (![start,end,service,clean].every(Number.isFinite) || service <= 0 || clean < 0 || !Number.isInteger(service) || !Number.isInteger(clean)) return [];
       const slots = [];
-      while (currentMin + serviceDuration <= endMin) {
-        const slotEndMin = currentMin + serviceDuration;
-        
-        const overlapsBreak = (bStartMin !== -1 && bEndMin !== -1) && 
-                              (currentMin < bEndMin && slotEndMin > bStartMin);
-
-        if (!overlapsBreak) {
-          const slotH = String(Math.floor(currentMin / 60)).padStart(2, '0');
-          const slotM = String(currentMin % 60).padStart(2, '0');
-          slots.push(`${slotH}:${slotM}`);
-        }
-        currentMin += totalSlotTime;
+      for (let m = start; m + service <= end;) {
+        if (be > bs && m < be && m + service + clean > bs) { m = be; continue; }
+        slots.push(String(Math.floor(m / 60) % 24).padStart(2,'0') + ':' + String(m % 60).padStart(2,'0'));
+        m += service + clean;
       }
       return slots;
     }
+    function slotCalendarDate(settings, date, time) {
+      const w = scheduleWindow(settings,date);
+      if (w.end > 1440 && scheduleMinutes(time) < w.start) {
+        const d = new Date(date + 'T12:00:00'); d.setDate(d.getDate()+1);
+        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      }
+      return date;
+    }
+    function generateTimeSlots() {
+      return scheduleReady ? scheduleSlots(scheduleSettings,selectedDate,daysOffList) : [];
+    }
 
+    let slotFetchVersion = 0;
     function fetchTimeSlots() {
       document.getElementById('slots-container').classList.remove('hidden');
 
-      db.collection('bookings').where('date', '==', selectedDate).get().then(snapshot => {
-        const booked = [];
-        snapshot.forEach(doc => {
-          const b = doc.data();
-          if (b.status !== 'cancelled') {
-            booked.push(b.time);
-          }
-        });
-
-        const slots = generateTimeSlots();
+      const requestId = ++slotFetchVersion;
+      if (!selectedDate) return;
+      if (!scheduleReady) {
+        document.getElementById('slots-grid').textContent = 'Графикът не е зареден от сървъра. Опитайте отново след малко.';
+        return;
+      }
+      const requestedDate = selectedDate;
+      readBookingRecords(scheduleSettings,requestedDate,generateTimeSlots()).then(booked => {
+        if (selectedDate !== requestedDate || requestId !== slotFetchVersion) return;
+        const planned=generateTimeSlots();
+        const slots=[...new Set([...planned,...booked.filter(x=>x.status!=='cancelled' && bookingTime(x) && bookingWorkDate(scheduleSettings,daysOffList,x)===requestedDate && x.date===slotCalendarDate(scheduleSettings,requestedDate,bookingTime(x))).map(bookingTime)])].sort((a,b)=>{const w=scheduleWindow(scheduleSettings,requestedDate); const order=t=>scheduleMinutes(t)+(w.end>1440&&scheduleMinutes(t)<w.start?1440:0);return order(a)-order(b);});
         const grid = document.getElementById('slots-grid');
         grid.innerHTML = '';
 
@@ -2086,11 +2379,14 @@
         const isToday = selectedDate === formatDateToString(now);
 
         slots.forEach(slot => {
-          const isBooked = booked.includes(slot);
+          const actualDate = slotCalendarDate(scheduleSettings,selectedDate,slot);
+          const conflicts = slotConflicts(scheduleSettings,requestedDate,slot,booked);
+          const isBooked = conflicts.length > 0;
+          if (isBooked && !conflicts.some(x=>x.date===actualDate && bookingTime(x)===slot)) return;
           
           let isPastTime = false;
-          if (isToday) {
-            const slotDateTime = parseDateTime(selectedDate, slot);
+          if (true) {
+            const slotDateTime = parseDateTime(actualDate, slot);
             if (slotDateTime <= now) {
               isPastTime = true;
             }
@@ -2100,12 +2396,12 @@
 
           if (isBooked || isPastTime) {
             btn.className = 'py-2.5 text-xs font-bold rounded-xl border bg-[#000000]/40 text-white/30 border-[#262626]/30 cursor-not-allowed line-through';
-            btn.innerText = slot;
+            btn.innerText = slot + (actualDate !== selectedDate ? " (+1 ден)" : "");
             btn.disabled = true;
           } else {
             const isSelected = selectedTime === slot;
             btn.className = `py-2.5 text-xs font-bold rounded-xl border transition-all active:scale-95 ${isSelected ? 'bg-[#ffffff] text-[#000000] border-white font-extrabold shadow-lg shadow-white/20' : 'bg-[#000000] text-white border-[#262626] hover:border-white/50 hover:bg-[#000000]/80'}`;
-            btn.innerText = slot;
+            btn.innerText = slot + (actualDate !== selectedDate ? " (+1 ден)" : "");
             btn.onclick = () => {
               hapticTick(10);
               selectedTime = slot;
@@ -2119,12 +2415,14 @@
                 document.getElementById('client-form').classList.add('hidden');
                 document.getElementById('login-required-msg').classList.remove('hidden');
               }
-              document.getElementById('selected-slot-info').innerText = `Избран час: ${selectedDate} в ${selectedTime}`;
+              document.getElementById('selected-slot-info').innerText = `Избран час: ${slotCalendarDate(scheduleSettings,selectedDate,selectedTime)} в ${selectedTime}`;
             };
           }
           grid.appendChild(btn);
         });
+        if(!grid.children.length) grid.textContent='Няма свободни часове за тази дата.';
       }).catch(err => {
+        if (requestId === slotFetchVersion) document.getElementById('slots-grid').textContent = 'Грешка при зареждане на часовете. Опитайте отново.';
         console.error('Грешка при зареждане на часове:', err);
       });
     }
@@ -2158,6 +2456,7 @@
 
       if (!name || !phone) return showCustomAlert('Внимание', 'Моля попълнете име и телефонен номер!');
 
+      if (!generateTimeSlots().includes(selectedTime) || parseDateTime(slotCalendarDate(scheduleSettings,selectedDate,selectedTime),selectedTime) <= new Date()) return showCustomAlert('Внимание','Избери актуален свободен час.');
       const btn = document.getElementById('confirm-booking-btn');
       btn.disabled = true;
       btn.innerHTML = '<span class="btn-spinner"></span> <span>Запазваме часа...</span>';
@@ -2168,10 +2467,9 @@
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       }, { merge: true });
 
-      // Синхронизираме името/телефона и в лоялната карта, за да няма "Без име" в админ панела
       ensureLoyaltyCard(currentUser, name, phone);
 
-      const bookingDate = selectedDate;
+      const bookingDate = slotCalendarDate(scheduleSettings,selectedDate,selectedTime);
       const bookingTime = selectedTime;
 
       const newBooking = {
@@ -2181,27 +2479,35 @@
         clientPhone: phone,
         date: bookingDate,
         time: bookingTime,
+        workDate: selectedDate,
+        slotDuration: scheduleWindow(scheduleSettings,selectedDate).service + scheduleWindow(scheduleSettings,selectedDate).clean,
         status: 'pending',
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       };
 
-      // 🔒 ЗАЩИТА ОТ ДВОЙНИ РЕЗЕРВАЦИИ: проверката "свободен ли е часът" и
-      // самото записване стават атомарно в една транзакция. Ако двама клиенти
-      // натиснат "Потвърди" за един и същ час едновременно, само единият ще
-      // успее — другият получава ясно съобщение и списъкът се обновява.
-      const conflictQuery = db.collection('bookings')
-        .where('date', '==', bookingDate)
-        .where('time', '==', bookingTime);
-
-      // Firestore transactions support reading document references, not Query objects.
-      // Check the selected slot with a normal query, then create the booking.
-      conflictQuery.get().then(snapshot => {
-        const isTaken = snapshot.docs.some(doc => doc.data().status !== 'cancelled');
-        if (isTaken) {
-          throw new Error('SLOT_TAKEN');
-        }
+      readBookingRecords(scheduleSettings,newBooking.workDate,[bookingTime]).then(records => {
+        if (!scheduleReady || !scheduleSlots(scheduleSettings,newBooking.workDate,daysOffList).includes(bookingTime) || slotConflicts(scheduleSettings,newBooking.workDate,bookingTime,records).length) throw new Error('SLOT_TAKEN');
         return db.collection('bookings').add(newBooking);
-      }).then(() => {
+      }).then(async (docRef) => {
+        try {
+          await db.collection('notifications').add({
+            type: 'new_booking',
+            bookingId: docRef.id,
+            userId: currentUser.uid,
+            clientName: name,
+            clientPhone: phone,
+            clientEmail: currentUser.email || '',
+            date: bookingDate,
+            time: bookingTime,
+            read: false,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        } catch (notifErr) {
+          console.error('Грешка при запис на известие в Firestore:', notifErr);
+        }
+
+        await notifyNewBookingToPhone(newBooking);
+
         hapticTick([10, 40, 15]);
         document.getElementById('success-modal-desc').innerText = `Успешно запазен час за ${bookingDate} в ${bookingTime}.`;
         document.getElementById('success-modal').classList.remove('hidden');
@@ -2233,24 +2539,34 @@
       updateStepIndicator();
     }
 
+    let appointmentsUnsubscribe = null;
+    let appointmentsTimer = null;
+    function activeClientBooking(item) { return !item.status || item.status === 'pending'; }
+    function canClientCancel(item, now = new Date()) {
+      const time=bookingTime(item);
+      return activeClientBooking(item) && !!time && !!item.date && (parseDateTime(item.date,time)-now)>24*60*60*1000;
+    }
+    function appointmentEscape(value) {
+      return String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
     function openMyAppointmentsModal() {
       if (!currentUser) return;
+      closeMyAppointmentsModal();
       document.getElementById('my-appointments-modal').classList.remove('hidden');
       renderAppointmentsSkeleton();
-
-      db.collection('bookings')
-        .where('userId', '==', currentUser.uid)
-        .get()
-        .then(snapshot => {
+      const uid=currentUser.uid;
+      let lastSnapshot=null;
+      const render = snapshot => {
+          if(!currentUser || currentUser.uid!==uid)return;
           let items = [];
           snapshot.forEach(doc => {
             const data = doc.data();
-            if (data.status !== 'cancelled') {
+            if (activeClientBooking(data)) {
               items.push({ id: doc.id, ...data });
             }
           });
 
-          items.sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+          items.sort((a, b) => (a.date + bookingTime(a)).localeCompare(b.date + bookingTime(b)));
 
           const listContainer = document.getElementById('client-appointments-list');
           listContainer.innerHTML = '';
@@ -2276,9 +2592,7 @@
           const now = new Date();
 
           items.forEach(item => {
-            const appointmentDate = parseDateTime(item.date, item.time || '00:00');
-            const hoursLeft = (appointmentDate - now) / (1000 * 60 * 60);
-            const canCancelOrModify = hoursLeft > 24;
+            const canCancelOrModify = canClientCancel(item,now);
 
             const itemDiv = document.createElement('div');
             itemDiv.className = 'py-3.5 border-b border-[#262626] last:border-none flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3';
@@ -2290,8 +2604,8 @@
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> АКТИВЕН ЧАС
                   </span>
                 </div>
-                <p class="font-bold text-white text-sm">${item.date} в <span class="text-[#e1e1e1] font-extrabold">${item.time}</span></p>
-                <p class="text-xs text-white/70">Клиент: ${item.clientName}</p>
+                <p class="font-bold text-white text-sm">${appointmentEscape(item.date)} в <span class="text-[#e1e1e1] font-extrabold">${bookingTime(item)||"Уточнява се"}</span></p>
+                <p class="text-xs text-white/70">Клиент: ${appointmentEscape(item.clientName)}</p>
                 
                 ${canCancelOrModify ? `
                   <p class="text-[11px] text-white/80 bg-[#000000]/80 p-2 rounded-xl border border-[#262626] mt-1">
@@ -2306,7 +2620,7 @@
               
               <div class="w-full sm:w-auto flex justify-end">
                 ${canCancelOrModify ? `
-                  <button onclick="cancelClientBooking('${item.id}')" class="w-full sm:w-auto bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 px-3.5 py-2 rounded-xl font-bold transition text-xs flex items-center justify-center gap-1.5 shadow-md">
+                  <button data-cancel-appointment="true" class="w-full sm:w-auto bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 px-3.5 py-2 rounded-xl font-bold transition text-xs flex items-center justify-center gap-1.5 shadow-md">
                     <i data-lucide="x-circle" class="w-4 h-4"></i> Откажи часа
                   </button>
                 ` : `
@@ -2316,24 +2630,34 @@
                 `}
               </div>
             `;
+            const cancelButton=itemDiv.querySelector('[data-cancel-appointment]');
+            if(cancelButton)cancelButton.onclick=()=>cancelClientBooking(item.id);
             listContainer.appendChild(itemDiv);
           });
-
           lucide.createIcons();
-        })
-        .catch(err => {
-          console.error('Грешка при зареждане на часовете на клиента:', err);
-        });
+      };
+      appointmentsUnsubscribe=db.collection('bookings').where('userId','==',uid).onSnapshot(snapshot=>{
+        lastSnapshot=snapshot; render(snapshot);
+        if(selectedDate)fetchTimeSlots();
+      },err=>{
+        lastSnapshot=null;
+        document.getElementById('client-appointments-list').textContent='Не успяхме да заредим часовете. Затворете и отворете отново.';
+        console.error('Грешка при зареждане на часовете на клиента:',err);
+      });
+      appointmentsTimer=setInterval(()=>{if(lastSnapshot)render(lastSnapshot);},30000);
     }
 
     function cancelClientBooking(bookingId) {
       showCustomConfirm('Отказ на запазен час', 'Сигурни ли сте, че искате да се откажете от този час? Часът ще бъде освободен за други клиенти.', () => {
-        db.collection('bookings').doc(bookingId).update({
-          status: 'cancelled',
-          cancelledAt: firebase.firestore.FieldValue.serverTimestamp()
+        const uid=currentUser && currentUser.uid;
+        if(!uid)return;
+        const ref=db.collection('bookings').doc(bookingId);
+        db.runTransaction(async tx=>{
+          const doc=await tx.get(ref);
+          if(!doc.exists || doc.data().userId!==uid || !canClientCancel(doc.data())) throw new Error('Часът вече не е активен или срокът за отказ е изтекъл.');
+          tx.update(ref,{status:'cancelled',cancelledAt:firebase.firestore.FieldValue.serverTimestamp()});
         }).then(() => {
           hapticTick(15);
-          openMyAppointmentsModal();
           if (selectedDate) fetchTimeSlots();
         }).catch(err => {
           showCustomAlert('Грешка', 'Не успяхме да откажем часа: ' + err.message);
@@ -2342,10 +2666,38 @@
     }
 
     function closeMyAppointmentsModal() {
+      if(appointmentsUnsubscribe){appointmentsUnsubscribe();appointmentsUnsubscribe=null;}
+      if(appointmentsTimer!==null){clearInterval(appointmentsTimer);appointmentsTimer=null;}
       document.getElementById('my-appointments-modal').classList.add('hidden');
     }
 
     lucide.createIcons();
+  </script>
+
+  <!-- 🎄 Коледен гирлянд: брои крушките според ширината на екрана -->
+  <script>
+    (function () {
+      var colors = ['#ef4444', '#22c55e', '#fbbf24', '#3b82f6'];
+      var box = document.getElementById('xmas-lights');
+      if (!box) return;
+      var last = 0;
+      function build() {
+        var w = box.clientWidth || window.innerWidth;
+        var n = Math.max(8, Math.round(w / 30));
+        if (n === last) return;
+        last = n;
+        var html = '';
+        for (var i = 0; i < n; i++) {
+          var c = colors[i % colors.length];
+          var d = ((i * 0.37) % 1.8).toFixed(2);
+          html += '<i><b style="--bulb:' + c + '; --dl:-' + d + 's"></b></i>';
+        }
+        box.innerHTML = html;
+      }
+      build();
+      var t;
+      window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(build, 150); });
+    })();
   </script>
 </body>
 </html>
