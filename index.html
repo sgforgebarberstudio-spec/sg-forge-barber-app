@@ -3,7 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SG Forge - Barber Studio</title>
+  <title>SG-FORGE</title>
+  <!-- SG FORGE — Home Screen identity -->
+  <meta name="application-name" content="SG-FORGE" />
+  <meta name="apple-mobile-web-app-title" content="SG-FORGE" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon.png?v=2" />
+  <link rel="manifest" href="./manifest.webmanifest?v=2" />
   
   <!-- Google Fonts: Plus Jakarta Sans & Библиотеки -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -692,6 +700,62 @@
       .xmas .snowflake { opacity: 0.5; top: auto; }
     }
   </style>
+
+  <style id="sg-tour-css">
+    .sg-tour-launch { display:inline-flex; align-items:center; gap:5px; border:1px solid #393939; background:#141414; border-radius:12px; padding:9px 10px; color:#fff; font:inherit; font-size:11px; font-weight:700; white-space:nowrap; cursor:pointer; }
+    .sg-tour-launch:hover { background:#242424; }
+    #sg-tour { position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none; margin:0; padding:0; border:0; background:transparent; color:#fff; overflow:hidden; font-family:inherit; color-scheme:dark; }
+    #sg-tour::backdrop { background:rgba(0,0,0,.74); backdrop-filter:blur(12px); }
+    #sg-tour[open] { display:grid; place-items:center; padding:12px; box-sizing:border-box; }
+    #sg-tour-panel { width:min(440px,100%); max-height:100%; min-height:0; display:flex; flex-direction:column; overflow:hidden; background:linear-gradient(155deg,#202023,#101012 65%); border:1px solid #404043; border-radius:30px; box-shadow:0 28px 90px #000b; padding:20px; box-sizing:border-box; animation:sgt-enter .35s cubic-bezier(.2,.8,.2,1) both; }
+    #sg-tour button { font:inherit; cursor:pointer; touch-action:manipulation; }
+    #sg-tour button:focus-visible,.sg-tour-launch:focus-visible { outline:2px solid #a9c8ff; outline-offset:3px; }
+    #sg-tour .sgt-head,#sg-tour .sgt-nav { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-shrink:0; }
+    #sg-tour .sgt-brand { font-size:11px; font-weight:800; letter-spacing:.12em; color:#b6b6bd; }
+    #sg-tour .sgt-close { color:#d5d5da; background:transparent; border:0; font-size:13px; font-weight:600; min-height:44px; padding:0 5px 0 10px; }
+    #sg-tour .sgt-body { min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; text-align:center; padding:4px 2px 6px; }
+    #sg-tour .sgt-art { width:54px; height:54px; margin:0 auto 12px; display:grid; place-items:center; border-radius:18px; background:linear-gradient(145deg,#3b3b40,#252528); color:#fff; border:1px solid #505056; }
+    #sg-tour .sgt-art svg { width:29px; height:29px; }
+    #sg-tour h2 { font-size:clamp(23px,6.5vw,29px); line-height:1.13; margin:0 0 9px; font-weight:800; letter-spacing:-.045em; outline:none; }
+    #sg-tour p { margin:0; }
+    #sg-tour #sg-tour-desc { font-size:15px; line-height:1.5; color:#e0e0e4; max-width:32ch; margin:auto; white-space:pre-line; }
+    #sg-tour-preview { margin:15px auto 0; background:#080809; border:1px solid #353539; border-radius:20px; padding:12px; text-align:left; font-size:14px; }
+    #sg-tour .sgt-demo-label { color:#aaaab1; font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; margin-bottom:8px; text-align:center; }
+    #sg-tour .sgt-stack { display:grid; gap:7px; }
+    #sg-tour .sgt-chip { display:flex; align-items:center; justify-content:center; min-height:44px; padding:8px; border:1px solid #37373c; border-radius:12px; background:#19191c; color:#fff; text-align:center; font-size:13px; line-height:1.25; font-weight:700; }
+    #sg-tour .sgt-white,#sg-tour .sgt-chip.chosen { background:#fff; color:#080809; border-color:#fff; }
+    #sg-tour .sgt-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+    #sg-tour .sgt-unavailable { color:#9a9aa0; text-decoration:line-through; background:#141417; }
+    #sg-tour .sgt-green { color:#7de5b5; font-weight:750; font-size:12px; }
+    #sg-tour .sgt-red { color:#ffb0ac; border-color:#653a3a; background:#30191b; }
+    #sg-tour p.sgt-note { color:#cccbd1; font-size:12px; line-height:1.4; margin:10px auto 0; }
+    #sg-tour .sgt-note:empty { display:none; }
+    #sg-tour .sgt-note.warning { color:#ffd0a1; font-weight:650; }
+    #sg-tour .sgt-footer { flex-shrink:0; padding-top:12px; }
+    #sg-tour .sgt-progress { display:flex; align-items:center; justify-content:center; gap:6px; margin:0 0 12px; }
+    #sg-tour .sgt-progress span { height:6px; width:6px; border-radius:9px; background:#626268; transition:width .25s,background .25s; }
+    #sg-tour .sgt-progress span.current { width:18px; background:#fff; }
+    #sg-tour .sgt-btn { flex:1; min-height:48px; padding:10px; border-radius:15px; font-size:15px; font-weight:750; border:1px solid #414145; background:transparent; color:#fff; }
+    #sg-tour .sgt-btn.next { flex:2.4; background:#fff; color:#080809; border-color:#fff; }
+    #sg-tour .sgt-btn:disabled { display:none; }
+    #sg-tour .sgt-card { background:linear-gradient(145deg,#35353b,#17171a 55%,#09090a); color:#fff; padding:14px; border:1px solid #626268; border-radius:16px; }
+    #sg-tour .sgt-card.silver { background:linear-gradient(145deg,#f4f4f6,#bcbcc5); color:#171717; }
+    #sg-tour .sgt-card.gold { background:linear-gradient(145deg,#f6e6c8,#c79a5b); color:#392c19; }
+    #sg-tour .sgt-card strong { display:block; font-size:30px; font-weight:550; margin:3px 0; letter-spacing:-.04em; }
+    #sg-tour .sgt-card small { font-size:11px; }
+    #sg-tour .sgt-swatches { margin-top:7px; }
+    #sg-tour .sgt-menu-label { display:flex; gap:7px; align-items:center; color:#d7d7dc; font-size:13px; font-weight:700; }
+    #sg-tour .sgt-menu-label svg { width:20px; height:20px; }
+    #sg-tour .sgt-summary { color:#d2d2d8; font-size:12px; text-align:center; margin:2px 0; }
+    #sg-tour .sgt-row { display:flex; align-items:center; gap:8px; justify-content:space-between; }
+    #sg-tour .sgt-result { padding:18px 4px; text-align:center; font-size:16px; font-weight:800; }
+    #sg-tour .sgt-animate { animation:sgt-page .26s ease-out both; }
+    @keyframes sgt-enter { from { opacity:0; transform:translateY(12px) scale(.98); } to { opacity:1; transform:none; } }
+    @keyframes sgt-page { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+    @media(max-height:650px) { #sg-tour-panel { padding:13px 15px; } #sg-tour .sgt-art { width:43px; height:43px; margin-bottom:8px; border-radius:14px; } #sg-tour .sgt-art svg { width:24px; height:24px; } #sg-tour-preview { margin-top:10px; padding:9px; } #sg-tour .sgt-footer { padding-top:7px; } #sg-tour .sgt-progress { margin-bottom:8px; } }
+    @media(prefers-reduced-motion:reduce) { #sg-tour-panel,#sg-tour .sgt-animate { animation:none; } #sg-tour * { transition:none !important; } }
+  </style>
+
 </head>
 <body class="bg-[#000000] text-white min-h-screen font-sans pb-12 overflow-x-hidden selection:bg-[#ffffff] selection:text-[#000000] relative">
 
@@ -824,6 +888,7 @@
       <i data-lucide="calendar" class="w-4 h-4 text-[#e1e1e1] flex-shrink-0"></i> Моите часове
     </button>
 
+    <button type="button" class="side-menu-item" data-sgt-launch><i data-lucide="circle-help" class="w-4 h-4 text-white/70 flex-shrink-0"></i> Как се ползва</button>
     <div class="flex-1"></div>
 
     <button onclick="closeSideMenu(); logoutUser();" class="side-menu-item text-red-400 border-red-500/20">
@@ -878,6 +943,7 @@
             <i data-lucide="calendar-check" class="w-4 h-4 text-[#e1e1e1]"></i>
             <span>1. Избери дата и час</span>
           </div>
+          <button type="button" class="sg-tour-launch" data-sgt-launch aria-label="Как се ползва приложението">ⓘ Как се ползва</button>
         </div>
         
         <div>
@@ -2699,5 +2765,109 @@
       window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(build, 150); });
     })();
   </script>
+
+  <!-- SG FORGE: кратко интерактивно ръководство, само демонстрация -->
+  <dialog id="sg-tour" aria-labelledby="sg-tour-title" aria-describedby="sg-tour-desc">
+    <section id="sg-tour-panel">
+      <div class="sgt-head"><span class="sgt-brand">SG FORGE</span><button type="button" class="sgt-close" id="sg-tour-skip">Пропусни</button></div>
+      <div class="sgt-body" id="sg-tour-body">
+        <div class="sgt-art" id="sg-tour-art" aria-hidden="true"></div>
+        <h2 id="sg-tour-title" tabindex="-1"></h2>
+        <p id="sg-tour-desc"></p>
+        <div id="sg-tour-preview"></div>
+        <p id="sg-tour-note" class="sgt-note" aria-live="polite"></p>
+      </div>
+      <div class="sgt-footer">
+        <div id="sg-tour-progress" class="sgt-progress" role="img"></div>
+        <div class="sgt-nav"><button type="button" id="sg-tour-back" class="sgt-btn">Назад</button><button type="button" id="sg-tour-next" class="sgt-btn next">Напред</button></div>
+      </div>
+    </section>
+  </dialog>
+  <script id="sg-tour-script">
+  (() => {
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const dialog = $('sg-tour'), body = $('sg-tour-body'), preview = $('sg-tour-preview');
+    const key = 'sgforge_tutorial_v2_seen';
+    let index=0, seen=false, opener=null, autoTimer=null, date='18', time='11:00';
+    try { seen=localStorage.getItem(key)==='1'; } catch (_) {}
+    const svg = path => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+    const icons = {
+      user:svg('<circle cx="12" cy="8" r="3.5"/><path d="M4 20v-1a8 8 0 0 1 16 0v1"/>'),
+      calendar:svg('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 10h18m-12 5 2 2 4-4"/>'),
+      clock:svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+      change:svg('<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 8a7 7 0 0 1 11.6-2L20 12M4 12l2.9 6A7 7 0 0 0 18.5 16"/>'),
+      card:svg('<rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19M6 15h4"/>'),
+      check:svg('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'),
+      menu:svg('<path d="M4 6h16M4 12h16M4 18h16"/>')
+    };
+    const chip=(t,c='')=>`<div class="sgt-chip ${c}">${t}</div>`;
+    const stack=(...xs)=>`<div class="sgt-stack">${xs.join('')}</div>`;
+    const btn=(t,action,cls='',value='')=>`<button type="button" class="sgt-chip ${cls}" data-action="${action}" data-value="${value}"${['date','time','style'].includes(action)?` aria-pressed="${cls.includes('chosen')}"`:''}>${t}</button>`;
+    const menu=t=>`<div class="sgt-menu-label">${icons.menu} Меню</div>${chip(t,'sgt-white')}`;
+    const booking=()=>stack(
+      '<div class="sgt-summary">Избери дата</div>',
+      `<div class="sgt-grid">${['17','18','19'].map(d=>btn(d,'date',d===date?'chosen':'',d)).join('')}</div>`,
+      '<div class="sgt-summary">Избери свободен час</div>',
+      `<div class="sgt-grid">${btn('10:00','time',time==='10:00'?'chosen':'','10:00')}${chip('10:30','sgt-unavailable')}${btn('11:00','time',time==='11:00'?'chosen':'','11:00')}</div>`,
+      `<div class="sgt-summary" id="sgt-selection">${date}-и · ${time}<br>Име и фамилия · Телефон</div>`,
+      btn('Потвърди резервацията','book','sgt-white')
+    );
+    const steps=[
+      {icon:'user',title:'Влез в профила си',desc:'Натисни „Вход / Регистрация“ горе вдясно. Влез с Google или имейл.',preview:()=>stack(chip('Вход / Регистрация','sgt-white'),chip('Вход с Google'),chip('Имейл и парола')),note:'Нямаш профил? Избери „Регистрирайте се“.'},
+      {icon:'calendar',title:'Запази час',desc:'Избери ден и свободен час.\nПопълни име и телефон. Потвърди.',preview:booking,note:'Зачеркнатите часове не са свободни.'},
+      {icon:'clock',title:'Виж своя час',desc:'Отвори менюто ☰ горе вдясно. Натисни „Моите часове“.',preview:()=>stack(menu('Моите часове'),`<div style="padding:8px 4px 2px"><div class="sgt-green">● АКТИВЕН ЧАС</div><div style="font-size:20px;font-weight:800;margin-top:3px">${date}-и · ${time}</div></div>`),note:'Тук виждаш датата и часа.'},
+      {icon:'change',title:'Откажи или смени час',desc:'В „Моите часове“ натисни „Откажи часа“. За смяна първо откажи стария, после запази нов.',preview:()=>stack(`<div class="sgt-row"><span class="sgt-green">● АКТИВЕН ЧАС</span><strong>${time}</strong></div>`,btn('Откажи часа','cancel','sgt-red')),note:'Можеш да отмениш или смениш часа само ако остават повече от 24 часа.',warning:true},
+      {icon:'card',title:'Твоята лоялна карта',desc:'Меню ☰ → „Карта за лоялност“. Въведи име и телефон, избери стил и натисни „Създай картата“.',preview:()=>stack('<div class="sgt-card" id="sgt-card-demo"><small>SG FORGE · ЛОЯЛНА КАРТА</small><strong>3 / 5 <small>печата</small></strong><div style="letter-spacing:5px">● ● ● ○ ○</div><small>Код за бръснаря: DEMO</small></div>',`<div class="sgt-grid sgt-swatches">${btn('Black','style','chosen','black')}${btn('Silver','style','','silver')}${btn('Gold','style','','gold')}</div>`),note:'Покажи кода на бръснаря. 5 печата = безплатна подстрижка.'},
+      {icon:'check',title:'Готов си!',desc:'Вече можеш да използваш SG FORGE.',preview:()=>stack(chip('★  Звездата горе – отзиви'),chip('Работно време и контакти – долу')),note:'Винаги можеш да отвориш „Как се ползва“ отново.'}
+    ];
+    function note(value,warning=false){const n=$('sg-tour-note'); n.textContent=value;n.classList.toggle('warning',warning);}
+    function demo(content){preview.innerHTML='<div class="sgt-demo-label">Само пример</div>'+content;}
+    function render(){
+      const step=steps[index];
+      $('sg-tour-art').innerHTML=icons[step.icon];
+      $('sg-tour-title').textContent=step.title; $('sg-tour-desc').textContent=step.desc;
+      demo(step.preview()); note(step.note,step.warning);
+      $('sg-tour-progress').innerHTML=steps.map((_,i)=>`<span class="${i===index?'current':''}"></span>`).join('');
+      $('sg-tour-progress').setAttribute('aria-label',`Стъпка ${index+1} от ${steps.length}`);
+      $('sg-tour-back').disabled=index===0;
+      $('sg-tour-next').textContent=index===steps.length-1?'Готово':'Напред';
+      body.scrollTop=0; body.classList.remove('sgt-animate'); void body.offsetWidth; body.classList.add('sgt-animate');
+      $('sg-tour-title').focus({preventScroll:true});
+    }
+    function markSeen(){seen=true;try{localStorage.setItem(key,'1');}catch(_){}}
+    function finish(){markSeen();dialog.close();}
+    function start(){if(dialog.open)return;clearTimeout(autoTimer);opener=document.activeElement;index=0;date='18';time='11:00';dialog.showModal();render();}
+    dialog.addEventListener('close',()=>{markSeen();if(opener&&opener.isConnected)opener.focus({preventScroll:true});});
+    dialog.addEventListener('cancel',e=>{e.preventDefault();finish();});
+    $('sg-tour-skip').addEventListener('click',finish);
+    $('sg-tour-back').addEventListener('click',()=>{if(index>0){index--;render();}});
+    $('sg-tour-next').addEventListener('click',()=>{if(index===steps.length-1)finish();else{index++;render();}});
+    preview.addEventListener('click',e=>{
+      const b=e.target.closest('button[data-action]');if(!b)return;
+      const a=b.dataset.action,v=b.dataset.value;
+      if(['date','time','style'].includes(a)){
+        preview.querySelectorAll(`button[data-action="${a}"]`).forEach(x=>{x.classList.toggle('chosen',x===b);x.setAttribute('aria-pressed',String(x===b));});
+        if(a==='style'){$('sgt-card-demo').className='sgt-card '+v;return;}
+        if(a==='date')date=v;else time=v;
+        $('sgt-selection').innerHTML=`${date}-и · ${time}<br>Име и фамилия · Телефон`;
+      } else if(a==='book'){
+        demo(`<div class="sgt-result sgt-green" role="status">✓ Запазен примерен час<br><span style="color:white;font-size:14px">${date}-и · ${time}</span></div>`);note('Това е само пример. Няма реална резервация.');$('sg-tour-next').focus();
+      } else if(a==='cancel'){
+        demo(stack('<strong style="text-align:center">Да отменим ли часа?</strong>',btn('Да, откажи го','yes','sgt-red'),btn('Не','no')));preview.querySelector('button').focus();
+      } else if(a==='yes'){
+        demo('<div class="sgt-result sgt-green" role="status">✓ Примерният час е отменен.</div>');note('За нов час избери ден и час от календара. Правилото за 24 часа остава.',true);$('sg-tour-next').focus();
+      } else if(a==='no'){render();preview.querySelector('button').focus();}
+    });
+    document.querySelectorAll('[data-sgt-launch]').forEach(b=>b.addEventListener('click',()=>{if(b.closest('#side-menu-panel')&&typeof closeSideMenu==='function')closeSideMenu();start();}));
+    function autoStart(){
+      if(seen||dialog.open)return;
+      const busy=[...document.querySelectorAll('[id$="-modal"]')].some(x=>!x.classList.contains('hidden'));
+      if($('splash-screen')||busy){autoTimer=setTimeout(autoStart,350);return;}start();
+    }
+    if(!seen)window.addEventListener('load',()=>{autoTimer=setTimeout(autoStart,2100);},{once:true});
+  })();
+  </script>
+
 </body>
 </html>
